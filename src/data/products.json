@@ -1,0 +1,403 @@
+{
+  "_meta": {
+    "status": "sample",
+    "note": "Prototype sample data. Values are illustrative placeholders, not official Decathlon specifications. Replace this file with the official dataset (same schema, see src/data/types.ts).",
+    "currency": "EUR"
+  },
+  "products": [
+    {
+      "id": "everyday-run-socks",
+      "name": "Everyday Run Socks — Mid",
+      "brand": "Kiprun",
+      "category": "socks",
+      "sport": "Running",
+      "tagline": "Put them on. Forget about them.",
+      "description": "Mid-height running socks with a cushioned sole, a mesh upper zone and an arch band that keeps them in place from the first kilometre to the last.",
+      "price": { "amount": 9.99, "currency": "EUR" },
+      "rating": { "average": 4.6, "count": 2140 },
+      "audience": { "level": "all", "who": ["Runners", "Gym-goers", "Walkers"] },
+      "usage": {
+        "intensity": "moderate",
+        "environment": "road",
+        "scenarios": ["Daily runs", "Gym sessions", "Long walks"]
+      },
+      "attributes": { "cushioning": "medium", "seams": "flat toe seam", "height": "mid" },
+      "specs": [
+        {
+          "group": "Materials",
+          "items": [
+            { "label": "Main fibre", "value": "Polyamide blend" },
+            { "label": "Stretch", "value": "Elastane" }
+          ]
+        },
+        {
+          "group": "Construction",
+          "items": [
+            { "label": "Height", "value": "Mid (above ankle)" },
+            { "label": "Toe seam", "value": "Flat" },
+            { "label": "Cushioning", "value": "Sole" }
+          ]
+        }
+      ],
+      "features": [
+        { "title": "Cushioned sole", "body": "Terry loops under the foot soften every footstrike.", "kind": "comfort" },
+        { "title": "Breathable mesh", "body": "An open-knit zone on top of the foot lets heat escape.", "kind": "comfort" },
+        { "title": "Arch band", "body": "Gentle compression around the arch stops the sock from twisting.", "kind": "comfort" },
+        { "title": "Reinforced heel & toe", "body": "Denser knit where wear happens first.", "kind": "durability" }
+      ],
+      "benefits": ["No blisters from seams", "Stays in place", "Dries fast", "Machine washable"],
+      "variants": {
+        "colors": [
+          { "id": "white", "name": "White", "hex": "#F4F2EE", "hex2": "#F2542D" },
+          { "id": "black", "name": "Black", "hex": "#26262A", "hex2": "#C9C6BF" },
+          { "id": "coral", "name": "Coral", "hex": "#F2542D", "hex2": "#FFE3D6" },
+          { "id": "sky", "name": "Sky", "hex": "#7FB8E6", "hex2": "#1E3A5F" }
+        ],
+        "sizes": [
+          { "id": "35-38", "label": "35–38" },
+          { "id": "39-42", "label": "39–42" },
+          { "id": "43-46", "label": "43–46" },
+          { "id": "47-50", "label": "47–50", "inStock": false }
+        ],
+        "packs": [
+          { "id": "p1", "qty": 1, "price": 9.99 },
+          { "id": "p3", "qty": 3, "price": 24.99 },
+          { "id": "p5", "qty": 5, "price": 37.99 }
+        ]
+      },
+      "media": { "alt": "Mid-height running sock shown from the side" },
+      "details": {
+        "kind": "socks",
+        "height": "mid",
+        "zones": [
+          { "id": "cuff", "label": "Soft cuff", "body": "A wide rib that holds without leaving marks." },
+          { "id": "arch", "label": "Arch band", "body": "Light compression to keep the sock aligned." },
+          { "id": "heel", "label": "Y-heel", "body": "Shaped pocket so the heel never slips down." },
+          { "id": "sole", "label": "Terry sole", "body": "Cushioned loops absorb impact." },
+          { "id": "toe", "label": "Flat seam", "body": "Smooth toe closure, nothing to rub." }
+        ],
+        "composition": [
+          { "material": "Polyamide", "percent": 72 },
+          { "material": "Polyester", "percent": 24 },
+          { "material": "Elastane", "percent": 4 }
+        ],
+        "sizeChart": [
+          { "size": "35-38", "shoeEuMin": 35, "shoeEuMax": 38 },
+          { "size": "39-42", "shoeEuMin": 39, "shoeEuMax": 42 },
+          { "size": "43-46", "shoeEuMin": 43, "shoeEuMax": 46 },
+          { "size": "47-50", "shoeEuMin": 47, "shoeEuMax": 50 }
+        ],
+        "care": ["Machine wash 30°C", "Do not tumble dry", "Wash inside out"]
+      }
+    },
+    {
+      "id": "gravel-carbon-af",
+      "name": "Gravel Carbon",
+      "brand": "Van Rysel",
+      "category": "gravel-bike",
+      "sport": "Cycling",
+      "tagline": "Built for the road that stops being a road.",
+      "description": "A carbon gravel frame with stable geometry, wide tyre clearance and hydraulic disc brakes, specified for fast mixed-surface rides and long days out.",
+      "price": { "amount": 1999, "currency": "EUR" },
+      "rating": { "average": 4.7, "count": 186 },
+      "audience": { "level": "enthusiast", "who": ["Gravel riders", "Endurance road riders", "Bikepackers"] },
+      "usage": {
+        "intensity": "intense",
+        "environment": "mixed",
+        "scenarios": ["Gravel races", "Mixed-surface training", "Weekend bikepacking"]
+      },
+      "attributes": { "frameMaterial": "carbon", "brakeType": "hydraulic disc", "axles": "12 mm thru-axle" },
+      "specs": [
+        {
+          "group": "Frame & fork",
+          "items": [
+            { "label": "Frame", "value": "Carbon fibre" },
+            { "label": "Fork", "value": "Carbon, tapered steerer" },
+            { "label": "Axles", "value": "12 mm thru-axle" },
+            { "label": "Max tyre clearance", "value": 45, "unit": "mm" }
+          ]
+        },
+        {
+          "group": "Weight",
+          "items": [
+            { "label": "Complete bike (size M)", "value": 9.1, "unit": "kg" }
+          ]
+        },
+        {
+          "group": "Drivetrain",
+          "items": [
+            { "label": "Gearing", "value": "1 × 12" },
+            { "label": "Chainring", "value": 40, "unit": "T" },
+            { "label": "Cassette", "value": "10–44T" }
+          ]
+        },
+        {
+          "group": "Brakes",
+          "items": [
+            { "label": "Type", "value": "Hydraulic disc" },
+            { "label": "Rotors", "value": "160 / 160", "unit": "mm" }
+          ]
+        },
+        {
+          "group": "Wheels & tyres",
+          "items": [
+            { "label": "Wheel size", "value": "700c" },
+            { "label": "Rims", "value": "Aluminium, tubeless-ready" },
+            { "label": "Tyres", "value": "700 × 40", "unit": "mm" }
+          ]
+        }
+      ],
+      "features": [
+        { "title": "Stable geometry", "body": "Longer wheelbase and a slacker head angle keep the bike calm on loose ground.", "kind": "performance" },
+        { "title": "45 mm clearance", "body": "Room for wide tyres when the surface gets rough.", "kind": "performance" },
+        { "title": "Mounts everywhere", "body": "Frame and fork bosses for bottles, bags and mudguards.", "kind": "practical" },
+        { "title": "Tubeless-ready", "body": "Run lower pressures with fewer punctures.", "kind": "durability" }
+      ],
+      "benefits": ["Fast on tarmac, composed on gravel", "Ready for bags and long days", "Low maintenance 1× drivetrain"],
+      "variants": {
+        "sizes": [
+          { "id": "XS", "label": "XS", "hint": "155–165 cm" },
+          { "id": "S", "label": "S", "hint": "165–172 cm" },
+          { "id": "M", "label": "M", "hint": "172–180 cm" },
+          { "id": "L", "label": "L", "hint": "180–188 cm" },
+          { "id": "XL", "label": "XL", "hint": "188–196 cm" }
+        ],
+        "builds": [
+          {
+            "id": "mech-1x12",
+            "name": "Mechanical 1×12",
+            "price": 1999,
+            "summary": "Cable-actuated 12-speed, single chainring.",
+            "specs": { "Shifting": "Mechanical", "Gearing": "1 × 12", "Range": "40T / 10–44T", "Wheels": "Aluminium", "Weight (M)": "9.1 kg" }
+          },
+          {
+            "id": "elec-2x12",
+            "name": "Electronic 2×12",
+            "price": 2899,
+            "summary": "Wireless 12-speed, double chainring, carbon wheels.",
+            "specs": { "Shifting": "Electronic, wireless", "Gearing": "2 × 12", "Range": "46/33T / 10–36T", "Wheels": "Carbon", "Weight (M)": "8.6 kg" }
+          }
+        ]
+      },
+      "media": { "alt": "Gravel bicycle drawn from its frame geometry" },
+      "presentation": { "emphasis": ["geometry", "components"] },
+      "details": {
+        "kind": "bike",
+        "wheelDiameter": 622,
+        "tyreWidth": 40,
+        "geometry": [
+          { "size": "XS", "riderMin": 155, "riderMax": 165, "stack": 535, "reach": 370, "seatTube": 480, "headTubeLength": 110, "headTubeAngle": 70.5, "seatTubeAngle": 74.5, "chainstay": 425, "wheelbase": 1005, "bbDrop": 70 },
+          { "size": "S", "riderMin": 165, "riderMax": 172, "stack": 555, "reach": 378, "seatTube": 500, "headTubeLength": 125, "headTubeAngle": 71, "seatTubeAngle": 74, "chainstay": 425, "wheelbase": 1015, "bbDrop": 70 },
+          { "size": "M", "riderMin": 172, "riderMax": 180, "stack": 575, "reach": 386, "seatTube": 520, "headTubeLength": 145, "headTubeAngle": 71.5, "seatTubeAngle": 73.5, "chainstay": 425, "wheelbase": 1028, "bbDrop": 70 },
+          { "size": "L", "riderMin": 180, "riderMax": 188, "stack": 595, "reach": 394, "seatTube": 545, "headTubeLength": 165, "headTubeAngle": 72, "seatTubeAngle": 73, "chainstay": 425, "wheelbase": 1042, "bbDrop": 70 },
+          { "size": "XL", "riderMin": 188, "riderMax": 196, "stack": 618, "reach": 402, "seatTube": 570, "headTubeLength": 190, "headTubeAngle": 72, "seatTubeAngle": 73, "chainstay": 425, "wheelbase": 1060, "bbDrop": 70 }
+        ],
+        "components": [
+          { "id": "frame", "name": "Frame", "summary": "Carbon monocoque with internal routing and wide tyre clearance.", "specs": [ { "label": "Material", "value": "Carbon fibre" }, { "label": "Clearance", "value": 45, "unit": "mm" }, { "label": "Routing", "value": "Internal" } ] },
+          { "id": "fork", "name": "Fork", "summary": "Full-carbon fork with cargo mounts.", "specs": [ { "label": "Material", "value": "Carbon fibre" }, { "label": "Axle", "value": "12 × 100 mm" }, { "label": "Mounts", "value": "Cargo + mudguard" } ] },
+          { "id": "drivetrain", "name": "Drivetrain", "summary": "Single chainring, wide-range 12-speed cassette.", "specs": [ { "label": "Gearing", "value": "1 × 12" }, { "label": "Chainring", "value": 40, "unit": "T" }, { "label": "Cassette", "value": "10–44T" } ] },
+          { "id": "brakes", "name": "Brakes", "summary": "Hydraulic discs for consistent control in the wet and on descents.", "specs": [ { "label": "Type", "value": "Hydraulic disc" }, { "label": "Rotors", "value": "160 / 160", "unit": "mm" } ] },
+          { "id": "wheels", "name": "Wheels & tyres", "summary": "Tubeless-ready aluminium rims with 40 mm gravel tyres.", "specs": [ { "label": "Size", "value": "700c" }, { "label": "Tyres", "value": "700 × 40", "unit": "mm" }, { "label": "Setup", "value": "Tubeless-ready" } ] },
+          { "id": "cockpit", "name": "Cockpit", "summary": "Flared drop bar for control on rough descents.", "specs": [ { "label": "Bar", "value": "Aluminium, flared drops" }, { "label": "Stem", "value": "Aluminium" } ] }
+        ],
+        "terrain": [
+          { "label": "Tarmac", "score": 0.8 },
+          { "label": "Hardpack gravel", "score": 0.95 },
+          { "label": "Loose gravel", "score": 0.75 },
+          { "label": "Singletrack", "score": 0.4 }
+        ]
+      }
+    },
+    {
+      "id": "road-runner-cushion",
+      "name": "Cushioned Road Shoe",
+      "brand": "Kiprun",
+      "category": "running-shoes",
+      "sport": "Running",
+      "tagline": "Soft landing. Quick to toe-off.",
+      "description": "A cushioned road-running shoe with a high-rebound foam midsole and a breathable knit upper, for regular training from 5 km to the half marathon.",
+      "price": { "amount": 99.99, "currency": "EUR", "compareAt": 119.99 },
+      "rating": { "average": 4.5, "count": 812 },
+      "audience": { "level": "enthusiast", "who": ["Regular runners", "Half-marathon training"] },
+      "usage": {
+        "intensity": "intense",
+        "environment": "road",
+        "scenarios": ["Easy runs", "Long runs", "Tempo sessions"]
+      },
+      "attributes": { "drop": "8 mm", "upper": "Knit", "outsole": "Rubber" },
+      "specs": [
+        {
+          "group": "Ride",
+          "items": [
+            { "label": "Heel stack", "value": 36, "unit": "mm" },
+            { "label": "Forefoot stack", "value": 28, "unit": "mm" },
+            { "label": "Drop", "value": 8, "unit": "mm" }
+          ]
+        },
+        {
+          "group": "Construction",
+          "items": [
+            { "label": "Midsole", "value": "Rebound foam" },
+            { "label": "Upper", "value": "Engineered knit" },
+            { "label": "Outsole", "value": "Rubber, road pattern" }
+          ]
+        },
+        {
+          "group": "Weight",
+          "items": [ { "label": "Per shoe (EU 42)", "value": 265, "unit": "g" } ]
+        }
+      ],
+      "features": [
+        { "title": "Rebound foam", "body": "Soft on impact, springy on push-off.", "kind": "performance" },
+        { "title": "Rocker profile", "body": "A curved sole rolls you forward into the next stride.", "kind": "performance" },
+        { "title": "Knit upper", "body": "Breathable and adaptive across the forefoot.", "kind": "comfort" },
+        { "title": "Road rubber", "body": "Placed in high-wear zones for mileage.", "kind": "durability" }
+      ],
+      "benefits": ["Comfort that lasts the whole run", "Smooth transitions", "Built for weekly mileage"],
+      "variants": {
+        "colors": [
+          { "id": "ink", "name": "Ink / Volt", "hex": "#16181D", "hex2": "#D7F52B" },
+          { "id": "salt", "name": "Salt / Blue", "hex": "#EDEDE8", "hex2": "#0057FF" },
+          { "id": "ember", "name": "Ember", "hex": "#E2512B", "hex2": "#1A1A1A" }
+        ],
+        "sizes": [
+          { "id": "39", "label": "39" }, { "id": "40", "label": "40" }, { "id": "41", "label": "41" },
+          { "id": "42", "label": "42" }, { "id": "43", "label": "43" }, { "id": "44", "label": "44" },
+          { "id": "45", "label": "45", "inStock": false }, { "id": "46", "label": "46" }
+        ]
+      },
+      "media": { "alt": "Running shoe shown in side profile with midsole stack" },
+      "details": {
+        "kind": "shoe",
+        "heelStack": 36,
+        "forefootStack": 28,
+        "drop": 8,
+        "weightGrams": 265,
+        "weightRefSize": "EU 42",
+        "cushioning": 0.8,
+        "responsiveness": 0.65,
+        "terrain": [
+          { "label": "Road", "score": 1 },
+          { "label": "Track", "score": 0.7 },
+          { "label": "Light trail", "score": 0.3 }
+        ],
+        "distances": ["5 km", "10 km", "Half marathon"]
+      }
+    },
+    {
+      "id": "fresh-black-tent-2",
+      "name": "Fresh & Black Trekking Tent — 2P",
+      "brand": "Forclaz",
+      "category": "tent",
+      "sport": "Hiking & camping",
+      "tagline": "Wake up in the dark. On your schedule.",
+      "description": "A freestanding two-person trekking tent with a blackout inner, two doors and two vestibules, designed to pitch quickly and pack small.",
+      "price": { "amount": 199, "currency": "EUR" },
+      "rating": { "average": 4.4, "count": 423 },
+      "audience": { "level": "all", "who": ["Trekkers", "Weekend campers"] },
+      "usage": {
+        "intensity": "moderate",
+        "environment": "outdoor",
+        "scenarios": ["Multi-day treks", "Festival weekends", "Wild camping"]
+      },
+      "attributes": { "structure": "freestanding dome", "doors": 2, "inner": "blackout" },
+      "specs": [
+        {
+          "group": "Space",
+          "items": [
+            { "label": "Sleeps", "value": 2, "unit": "people" },
+            { "label": "Floor", "value": "210 × 130", "unit": "cm" },
+            { "label": "Peak height", "value": 105, "unit": "cm" },
+            { "label": "Vestibules", "value": 2 }
+          ]
+        },
+        {
+          "group": "Weather",
+          "items": [
+            { "label": "Flysheet water column", "value": 2000, "unit": "mm" },
+            { "label": "Floor water column", "value": 3000, "unit": "mm" }
+          ]
+        },
+        {
+          "group": "Packed",
+          "items": [
+            { "label": "Weight", "value": 2.6, "unit": "kg" },
+            { "label": "Packed size", "value": "45 × 16", "unit": "cm" }
+          ]
+        }
+      ],
+      "features": [
+        { "title": "Blackout inner", "body": "A dark inner fabric blocks most daylight and keeps the tent cooler in the sun.", "kind": "comfort" },
+        { "title": "Two doors", "body": "Each sleeper gets their own way in and out.", "kind": "practical" },
+        { "title": "Colour-coded pitching", "body": "Matching poles and sleeves for a pitch without instructions.", "kind": "practical" },
+        { "title": "Taped seams", "body": "Seams sealed against rain.", "kind": "protection" }
+      ],
+      "benefits": ["Sleep past sunrise", "Pitches in minutes", "Room for two packs"],
+      "variants": {
+        "colors": [
+          { "id": "sage", "name": "Sage", "hex": "#7C8F6E", "hex2": "#2A2F27" },
+          { "id": "sand", "name": "Sand", "hex": "#C9B48E", "hex2": "#2E2A22" }
+        ]
+      },
+      "media": { "alt": "Two-person tent floor plan and side elevation" },
+      "details": {
+        "kind": "tent",
+        "capacity": 2,
+        "floor": { "length": 210, "width": 130 },
+        "vestibules": 2,
+        "peakHeight": 105,
+        "packed": { "length": 45, "diameter": 16, "weightKg": 2.6 },
+        "hydrostaticHead": { "fly": 2000, "floor": 3000 },
+        "pitchSteps": ["Lay out the inner and peg the corners", "Clip in the colour-coded poles", "Throw over the flysheet and match the colours", "Tension the guylines"],
+        "pitchMinutes": 8
+      }
+    },
+    {
+      "id": "pool-goggles-500",
+      "name": "Pool Swim Goggles",
+      "brand": "Nabaiji",
+      "category": "swimming",
+      "sport": "Swimming",
+      "tagline": "Clear lanes, no leaks.",
+      "description": "Comfortable pool goggles with soft seals, anti-fog lenses and a quick-adjust strap. This product has no dedicated presentation profile: its page is composed by the engine from its DNA alone.",
+      "price": { "amount": 14.99, "currency": "EUR" },
+      "rating": { "average": 4.3, "count": 958 },
+      "audience": { "level": "all", "who": ["Pool swimmers", "Fitness swimmers"] },
+      "usage": {
+        "intensity": "moderate",
+        "environment": "water",
+        "scenarios": ["Lap swimming", "Aqua fitness"]
+      },
+      "attributes": { "lens": "anti-fog", "strap": "split, quick-adjust" },
+      "specs": [
+        {
+          "group": "Lenses",
+          "items": [
+            { "label": "Treatment", "value": "Anti-fog" },
+            { "label": "Tint", "value": "Smoke" }
+          ]
+        },
+        {
+          "group": "Fit",
+          "items": [
+            { "label": "Seals", "value": "Soft silicone" },
+            { "label": "Strap", "value": "Split, quick-adjust" }
+          ]
+        }
+      ],
+      "features": [
+        { "title": "Soft seals", "body": "Comfortable around the eyes for long sessions.", "kind": "comfort" },
+        { "title": "Anti-fog lenses", "body": "Keep your view clear lap after lap.", "kind": "performance" },
+        { "title": "Quick-adjust strap", "body": "Tighten or loosen in one move.", "kind": "practical" }
+      ],
+      "benefits": ["No leaks", "Clear vision", "Easy to adjust"],
+      "variants": {
+        "colors": [
+          { "id": "smoke", "name": "Smoke", "hex": "#3B4652" },
+          { "id": "aqua", "name": "Aqua", "hex": "#2CB5C0" }
+        ]
+      },
+      "media": { "alt": "Swim goggles" }
+    }
+  ]
+}
