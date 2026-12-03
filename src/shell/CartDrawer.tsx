@@ -41,12 +41,12 @@ export function CartDrawer() {
         <div className="fixed inset-0 z-[60]">
           <motion.div className="absolute inset-0 bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => cart.setOpen(false)} />
           <motion.div ref={panel} role="dialog" aria-modal="true" aria-labelledby="cart-title"
-            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-shell-line bg-white text-shell-ink shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
+            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-shell-line bg-shell-raised text-shell-ink shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
             initial={reduced ? { opacity: 0 } : { x: '100%' }} animate={reduced ? { opacity: 1 } : { x: 0 }} exit={reduced ? { opacity: 0 } : { x: '100%' }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
             <div className="flex items-center justify-between border-b border-shell-line px-5 py-4">
               <h2 id="cart-title" className="text-lg font-medium">Votre panier ({cart.count})</h2>
-              <button type="button" onClick={() => cart.setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-black/5" aria-label="Fermer le panier">
+              <button type="button" onClick={() => cart.setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-shell-ink/10" aria-label="Fermer le panier">
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
@@ -111,7 +111,7 @@ export function AddedToast() {
       <AnimatePresence>
         {cart.lastAdded && !cart.open && (
           <motion.div key={cart.lastAdded.key + cart.count} initial={reduced ? { opacity: 0 } : { opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}
-            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-shell-line bg-white p-3 pl-4 text-shell-ink shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
+            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-shell-line bg-shell-raised p-3 pl-4 text-shell-ink shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
             <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#F4F4F4]"><Photo src={cart.lastAdded.photo} alt="" small className="h-full w-full object-cover" /></span>
             <p className="min-w-0 flex-1 text-sm"><span className="block truncate font-medium">Ajouté : {cart.lastAdded.name}</span><span className="block truncate text-shell-muted">{cart.lastAdded.variantLabel}</span></p>
             <button type="button" onClick={() => cart.setOpen(true)} className="btn-solid min-h-11 px-4 text-sm font-medium">Voir le panier</button>

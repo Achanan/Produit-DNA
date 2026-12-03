@@ -1,10 +1,12 @@
-import { ShoppingBag } from 'lucide-react'
+import { Moon, ShoppingBag, Sun } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { usePrefs } from '../state/prefs'
 import { useCart } from '../state/cart'
 
 export function Header() {
   const cart = useCart()
+  const { dark, set } = usePrefs()
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24)
@@ -22,13 +24,17 @@ export function Header() {
           <Mark className="h-7 w-7" />
           <span className="text-[15px] font-medium tracking-tight">Product DNA</span>
         </a>
+        <button type="button" aria-pressed={dark} aria-label="Mode sombre" title="Mode sombre" onClick={() => set({ theme: dark ? 'light' : 'dark' })}
+          className="ml-auto grid h-11 w-11 place-items-center rounded-lg border border-shell-line hover:border-shell-ink">
+          {dark ? <Sun className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden /> : <Moon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />}
+        </button>
         <button type="button" onClick={() => cart.setOpen(true)} className="btn-solid relative flex min-h-11 items-center gap-2 px-4 text-sm font-medium"
           aria-label={`Panier, ${cart.count} article${cart.count > 1 ? 's' : ''}`}>
           <ShoppingBag className="h-[18px] w-[18px]" aria-hidden />
           <span className="hidden sm:inline">Panier</span>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={cart.count} initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 10, opacity: 0 }}
-              className="grid h-6 min-w-6 place-items-center rounded-full bg-white px-1.5 text-xs font-medium tabular-nums text-shell-ink" aria-hidden>
+              className="grid h-6 min-w-6 place-items-center rounded-full bg-shell px-1.5 text-xs font-medium tabular-nums text-shell-ink" aria-hidden>
               {cart.count}
             </motion.span>
           </AnimatePresence>

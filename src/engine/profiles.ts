@@ -27,7 +27,9 @@ export const PROFILES: Record<string, CategoryProfile> = {
     kicker: "L'essentiel du quotidien",
     theme: {
       bg: '#F7F4EE', surface: '#FDFBF7', ink: '#1F1B16', muted: '#665D52', line: '#E3DCD0',
-      accent: '#B93818', accentInk: '#FFFFFF', radius: 12, fontDisplay: FONTS.bricolage, displayWeight: 600,
+      accent: '#B93818', accentInk: '#FFFFFF', radius: 12,
+      dark: { bg: '#1A1613', surface: '#241F1A', ink: '#F3ECE2', muted: '#B5A999', line: '#3C342C', accent: '#F08A63', accentInk: '#1A1613' },
+      fontDisplay: FONTS.bricolage, displayWeight: 600,
     },
     modules: ['hero', 'personal-brief', 'sock-comfort-map', 'sock-resistance', 'sock-size-finder', 'benefits', 'sock-materials', 'official-sheet', 'accessories', 'reviews', 'second-life'],
   },

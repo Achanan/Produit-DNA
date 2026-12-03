@@ -16,6 +16,8 @@ export interface Theme {
   displayTracking: string
   displayStretch: string
   scheme: 'light' | 'dark'
+  /** colours that replace the ones above in dark mode */
+  dark: Pick<Theme, 'bg' | 'surface' | 'ink' | 'muted' | 'line' | 'accent' | 'accentInk'>
 }
 
 export interface MotionPersonality {
@@ -35,6 +37,8 @@ export const FONTS = {
   barlow: "'Barlow Condensed', 'Inter Variable', sans-serif",
   mono: "'JetBrains Mono Variable', ui-monospace, monospace",
 }
+
+export const themeFor = (t: Theme, dark: boolean): Theme => (dark ? { ...t, ...t.dark, scheme: 'dark' } : t)
 
 export function themeToVars(t: Theme): Record<string, string> {
   return {

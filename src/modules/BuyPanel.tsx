@@ -100,7 +100,7 @@ export const BuyPanel = forwardRef<HTMLDivElement>(function BuyPanel(_, ref) {
         </div>
         <AnimatePresence>
           {invalid && !sel.sizeId && (
-            <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="-mt-3 text-sm text-[#B42318]" role="alert">
+            <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="-mt-3 text-sm text-danger" role="alert">
               Choisissez une taille ci-dessus pour ajouter l'article.
             </motion.p>
           )}

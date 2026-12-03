@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import type { Composition } from '../engine/compose'
-import { themeToVars } from '../engine/theme'
+import { themeFor, themeToVars } from '../engine/theme'
+import { usePrefs } from '../state/prefs'
 import { Fingerprint } from '../modules/Fingerprint'
 
 export type SweepPhase = 'cover' | 'reveal'
@@ -11,12 +12,14 @@ export type SweepPhase = 'cover' | 'reveal'
  */
 export function Sweep({ to, from, phase, onDone }: { to: Composition; from: Composition; phase: SweepPhase; onDone: (p: SweepPhase) => void }) {
   const ease = [0.7, 0, 0.2, 1] as [number, number, number, number]
-  const vars = themeToVars(to.theme)
+  const { dark } = usePrefs()
+  const theme = themeFor(to.theme, dark)
+  const vars = themeToVars(theme)
   return (
     <motion.div
       aria-hidden
       className="pointer-events-auto fixed inset-x-0 bottom-0 top-16 z-40 overflow-hidden"
-      style={{ ...vars, background: to.theme.accent, color: to.theme.accentInk } as React.CSSProperties}
+      style={{ ...vars, background: theme.accent, color: theme.accentInk } as React.CSSProperties}
       initial={{ clipPath: 'inset(0 100% 0 0)' }}
       animate={phase === 'cover' ? { clipPath: 'inset(0 0% 0 0%)' } : { clipPath: 'inset(0 0% 0 100%)' }}
       transition={phase === 'cover' ? { duration: 0.46, ease } : { duration: 0.5, ease, delay: 0.32 }}

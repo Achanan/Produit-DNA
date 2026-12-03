@@ -38,7 +38,7 @@ export function Swatches({ colors, value, onChange, size = 'md', name }: { color
 export function SizeGrid({ sizes, value, onChange, label = 'Taille', data, invalid, name }: { sizes: SizeVariant[]; value?: string; onChange: (id: string) => void; label?: string; data?: boolean; invalid?: boolean; name: string }) {
   return (
     <fieldset>
-      <legend className={`mb-3 text-sm ${invalid ? 'font-medium text-[#B42318]' : 'text-dna-muted'}`}>
+      <legend className={`mb-3 text-sm ${invalid ? 'font-medium text-danger' : 'text-dna-muted'}`}>
         {invalid ? `Choisissez une ${label.toLowerCase()} pour continuer` : label}
       </legend>
       <div className={`grid ${sizes.some((s) => s.hint) ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-3'} gap-2`} role="radiogroup" aria-label={`${name} ${label}`}>
@@ -54,7 +54,7 @@ export function SizeGrid({ sizes, value, onChange, label = 'Taille', data, inval
               disabled={out}
               onClick={() => onChange(s.id)}
               className={`relative min-h-12 rounded-dna-sm border px-2 py-2 text-sm transition-colors duration-200 ${data ? 'dna-data' : 'font-medium'} ${
-                on ? 'border-dna-ink bg-dna-ink text-dna-bg' : out ? 'border-dna-line text-dna-muted line-through opacity-60' : `border-dna-line bg-dna-surface hover:border-dna-ink ${invalid ? 'border-[#B42318]' : ''}`
+                on ? 'border-dna-ink bg-dna-ink text-dna-bg' : out ? 'border-dna-line text-dna-muted line-through opacity-60' : `border-dna-line bg-dna-surface hover:border-dna-ink ${invalid ? 'border-danger' : ''}`
               }`}
             >
               <span className="block leading-tight">{s.label}</span>

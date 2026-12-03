@@ -12,7 +12,7 @@ Elle se présente comme une salle du Musée des réussites 2006–2046, le sujet
 |---|---|
 | 1. Géométrie variable | Chaussettes : lots et résistance. Vélo : géométrie, composants, stock par taille et atelier. |
 | 2. Créativité UX | Guide des tailles, accessoires selon l'usage, seconde vie, terrain. |
-| 3. Accessibilité | Clavier, lecture épurée, écoute de la fiche, taille du texte, texte aéré, contraste. |
+| 3. Accessibilité | Clavier, lecture épurée, écoute de la fiche, taille du texte, texte aéré, contraste, mode sombre. |
 | 4. Personnalisation | Moteur intelligent local : contenu selon le niveau, phrase libre comprise, avis triés avec la raison. |
 
 Le moteur du niveau 4 utilise des règles (`src/engine/personalize.ts`). Il n'appelle pas de LLM.

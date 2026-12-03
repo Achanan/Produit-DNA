@@ -17,6 +17,7 @@
 @property --dna-radius { syntax: '<length>'; inherits: true; initial-value: 12px; }
 
 @theme {
+  --color-danger: #B42318;
   --color-brand: #1B1C1A;
   --color-brand-ink: #FFFFFF;
   --color-shell: #F4F4F4;
@@ -128,3 +129,21 @@ details[open] > summary svg { transform: rotate(45deg); }
 
 /* Fades the left side of a photo so a cropped shadow has no hard edge. */
 .soft-sides { mask-image: linear-gradient(90deg, transparent, #000 8%); }
+
+/* ---------- dark mode ---------- */
+html { color-scheme: light; }
+html.dark {
+  color-scheme: dark;
+  --color-shell: #141513;
+  --color-shell-raised: #1E201D;
+  --color-shell-ink: #EDEDE8;
+  --color-shell-muted: #A9ABA4;
+  --color-shell-line: rgb(237 237 232 / 0.16);
+  --color-danger: #FF9C8F;
+}
+.dark .btn-solid { color: #161715; background: #EDEDE8; }
+.dark .btn-solid:hover { background: #D5D5CF; }
+/* Multiply would hide photos on a dark wall: show them as lit panels instead. */
+.dark .exhibit { mix-blend-mode: normal; filter: none; border-radius: 10px; }
+.dark .dna-stage .wall { background: #F4F4F4; border-radius: 10px; }
+.dark .soft-sides { mask-image: none; }

@@ -4,7 +4,7 @@ import { ShoppingBag } from 'lucide-react'
 import { compositionById, compositions } from '../data/compositions'
 import type { Composition } from '../engine/compose'
 import { moduleVariants } from '../engine/motion'
-import { themeToVars } from '../engine/theme'
+import { themeFor, themeToVars } from '../engine/theme'
 import { MODULES } from '../modules/registry'
 import { Hero } from '../modules/Hero'
 import { StageContext, useStage, type Selection, type StageCtx } from '../state/stage'
@@ -26,7 +26,7 @@ interface Props {
 }
 
 export function Stage({ productId, onPick }: Props) {
-  const { prefs } = usePrefs()
+  const { prefs, dark } = usePrefs()
   const reducedMotion = useReducedMotion()
   const reduced = !!reducedMotion || prefs.calm
   const rootRef = useRef<HTMLDivElement>(null)
@@ -93,11 +93,12 @@ export function Stage({ productId, onPick }: Props) {
 
   const item = useMemo(() => moduleVariants(shown.motion, reduced), [shown, reduced])
   const ctx: StageCtx = { c: shown, sel, setSel, reduced, item, nudge, requestBuy }
-  const vars = themeToVars(shown.theme) as React.CSSProperties
+  const theme = themeFor(shown.theme, dark)
+  const vars = themeToVars(theme) as React.CSSProperties
 
   return (
     <StageContext.Provider value={ctx}>
-      <div onKeyDown={onArrowKeys} ref={rootRef} id="experience" className="dna-stage relative min-h-screen scroll-mt-16" style={{ ...vars, colorScheme: shown.theme.scheme }} data-archetype={shown.archetype.id}>
+      <div onKeyDown={onArrowKeys} ref={rootRef} id="experience" className="dna-stage relative min-h-screen scroll-mt-16" style={{ ...vars, colorScheme: theme.scheme }} data-archetype={shown.archetype.id}>
         <Dock items={compositions} current={productId} onPick={onPick} />
         <ComfortPanel product={p} />
         <AnimatePresence mode="wait" initial={false}>
