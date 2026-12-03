@@ -31,6 +31,13 @@ export function BikeArt({ geo, wheelDiameter, tyreWidth, ghost, highlight, dims,
       <motion.circle animate={{ cx: at.x, cy: -at.y }} transition={t} r={m.tyreR} fill="none" stroke={hl('wheels')} strokeWidth={m.tyre * 0.55} opacity={highlight === 'brakes' ? 0.2 : 0.9} />
       <motion.circle animate={{ cx: at.x, cy: -at.y }} transition={t} r={m.R - 22} fill="none" stroke="var(--dna-muted)" strokeWidth={6} opacity={highlight === 'brakes' ? 0.25 : 1} />
       <motion.circle animate={{ cx: at.x, cy: -at.y }} transition={t} r={82} fill="none" stroke={highlight === 'brakes' ? 'var(--dna-accent)' : 'var(--dna-muted)'} strokeWidth={highlight === 'brakes' ? 12 : 5} opacity={highlight && highlight !== 'brakes' && highlight !== 'wheels' ? 0.4 : 1} data-wheel={id} />
+      <motion.g animate={{ x: at.x, y: -at.y }} transition={t} initial={false} stroke="var(--dna-muted)" strokeWidth={2} opacity={0.6}>
+        {Array.from({ length: 24 }, (_, i) => {
+          const a = (i * Math.PI) / 12
+          const b = a + (i % 2 ? 1.2 : -1.2)
+          return <line key={i} x1={Math.cos(b) * 24} y1={Math.sin(b) * 24} x2={Math.cos(a) * (m.R - 24)} y2={Math.sin(a) * (m.R - 24)} />
+        })}
+      </motion.g>
       <motion.circle animate={{ cx: at.x, cy: -at.y }} transition={t} r={16} fill="var(--dna-ink)" />
     </g>
   )
@@ -48,9 +55,9 @@ export function BikeArt({ geo, wheelDiameter, tyreWidth, ghost, highlight, dims,
           <line x1={0} y1={0} x2={110} y2={140} stroke={hl('drivetrain')} strokeWidth={18} />
           <motion.path animate={{ d: `M 0 -92 L ${m.rear.x} ${-m.rear.y - 44} M 0 92 L ${m.rear.x} ${-m.rear.y + 44}` }} transition={t} stroke={hl('drivetrain')} strokeWidth={5} strokeDasharray="10 8" />
         </g>
-        <motion.path {...draw} animate={{ d: p.rearTriangle, ...(drawIn && !reduced ? { pathLength: 1 } : {}) }} transition={t} stroke={hl('frame')} strokeWidth={26} opacity={dim('frame')} />
-        <motion.path {...draw} animate={{ d: p.frontTriangle, ...(drawIn && !reduced ? { pathLength: 1 } : {}) }} transition={t} stroke={hl('frame')} strokeWidth={34} opacity={dim('frame')} />
-        <motion.path animate={{ d: p.seatTube }} transition={t} stroke={hl('frame')} strokeWidth={30} opacity={dim('frame')} />
+        <motion.path {...draw} animate={{ d: p.rearTriangle, ...(drawIn && !reduced ? { pathLength: 1 } : {}) }} transition={t} stroke={hl('frame')} strokeWidth={20} opacity={dim('frame')} />
+        <motion.path {...draw} animate={{ d: p.frontTriangle, ...(drawIn && !reduced ? { pathLength: 1 } : {}) }} transition={t} stroke={hl('frame')} strokeWidth={26} opacity={dim('frame')} />
+        <motion.path animate={{ d: p.seatTube }} transition={t} stroke={hl('frame')} strokeWidth={24} opacity={dim('frame')} />
         <motion.path animate={{ d: p.headTube }} transition={t} stroke={hl('frame')} strokeWidth={44} opacity={dim('frame')} />
         <motion.path animate={{ d: p.fork }} transition={t} stroke={hl('fork')} strokeWidth={26} opacity={dim('fork')} />
         <g opacity={dim('cockpit')}>
@@ -87,9 +94,9 @@ function Dims({ geo, m, t }: { geo: BikeGeometryRow; m: FrameModel; t: object })
       <motion.line animate={{ x1: m.htTop.x, y1: 0, x2: m.htTop.x, y2: -geo.stack }} transition={t} stroke="var(--dna-accent)" strokeWidth={4} strokeDasharray="12 8" />
       <line x1={-40} x2={40} y1={0} y2={0} stroke="var(--dna-accent)" strokeWidth={4} />
       <motion.text animate={{ x: m.htTop.x / 2, y: -geo.stack - 18 }} transition={t} textAnchor="middle">Reach {geo.reach}</motion.text>
-      <motion.text animate={{ x: m.htTop.x - 20, y: -geo.stack / 3 }} transition={t} textAnchor="end">Stack {geo.stack}</motion.text>
-      <motion.text animate={{ x: m.htBot.x + 60, y: -m.htBot.y - 30 }} transition={t} fill="var(--dna-muted)">{geo.headTubeAngle}°</motion.text>
-      <motion.text animate={{ x: m.stTop.x - 130, y: -m.stTop.y * 0.75 }} transition={t} fill="var(--dna-muted)">{geo.seatTubeAngle.toLocaleString('fr-FR')}°</motion.text>
+      <motion.text animate={{ x: m.htTop.x - 24, y: -geo.stack * 0.66 }} transition={t} textAnchor="end">Stack {geo.stack}</motion.text>
+      <motion.text animate={{ x: m.htBot.x + 150, y: -m.htBot.y - 60 }} transition={t} fill="var(--dna-muted)">{geo.headTubeAngle}°</motion.text>
+      <motion.text animate={{ x: m.stTop.x - 190, y: -m.stTop.y * 0.92 }} transition={t} fill="var(--dna-muted)">{geo.seatTubeAngle.toLocaleString('fr-FR')}°</motion.text>
       <motion.text animate={{ x: (m.rear.x + m.front.x) / 2, y: 330 }} transition={t} textAnchor="middle" fill="var(--dna-muted)">Empattement {geo.wheelbase}</motion.text>
     </g>
   )

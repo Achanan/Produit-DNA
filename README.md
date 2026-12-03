@@ -2,6 +2,13 @@
 
 Réponse au défi Decathlon « Smart description » de la Nuit de l'Info 2026.
 La page produit change de forme selon l'article et selon le visiteur.
+
+| Page | Contenu |
+|---|---|
+| `index.html` | Accueil : les deux objets sur un carrousel 3D (`src/runway`) |
+| `chaussettes.html` | Page des chaussettes : style doux, flou, formes rondes, mouvement lent |
+| `velo.html` | Page du vélo gravel : style rapide, lignes de vitesse, formes tranchantes ; photos, taille, pièces, vitesses, atelier, terrain |
+
 Elle se présente comme une salle du Musée des réussites 2006–2046, le sujet national.
 
 > Prototype étudiant, pas un site officiel Decathlon.
@@ -73,12 +80,12 @@ src/engine/moduleRules.ts   data each module needs; unsupported modules are drop
 src/engine/compose.ts       product → Composition { theme, motion, hero layout, modules, trace }
 src/modules/*               reusable adaptive modules (hero ×2 layouts, buy panel, specs, features…)
 src/categories/<cat>/*      category modules (code-split per category)
-src/shell/*                 header, landing, dock, comfort panel, stage orchestrator, sweep, cart
+src/shell/*                 header, landing, dock, comfort panel, product page (Stage), cart
 ```
 
 ### Adding a category
 
-1. Add products to `src/data/products.json`. The page renders straight away from its archetype.
+1. Add products to `src/data/products.json`. Copy `velo.html`, change `data-product`, then list the file in `vite.config.ts` and `src/lib/pages.ts`. The page renders from its archetype.
 2. Optionally, add a profile in `src/engine/profiles.ts` (theme overrides, motion, module order, kicker).
 3. Optionally, add:
    - modules in `src/categories/<cat>/modules.tsx`
@@ -90,4 +97,4 @@ src/shell/*                 header, landing, dock, comfort panel, stage orchestr
 - Strict TypeScript, clean `tsc -b`.
 - axe-core (WCAG 2.1 A/AA + best practice) on both products at 390 px and 1440 px: no violations.
 - No horizontal overflow on mobile or desktop.
-- Category modules are code-split and preloaded when the browser is idle.
+- Category modules are code-split: each product page loads only its own.

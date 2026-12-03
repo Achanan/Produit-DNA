@@ -90,7 +90,7 @@ export function SmartReviews() {
           <button key={t} type="button" aria-pressed={topics.includes(t)} disabled={needTopics.includes(t)} onClick={() => setExtra((e) => (e.includes(t) ? e.filter((x) => x !== t) : [...e, t]))} className={chip(topics.includes(t))}>{topicLabel(t)}</button>
         ))}
       </div>
-      <ol className="divide-y divide-dna-line border-y border-dna-line">
+      <ol className="review-list divide-y divide-dna-line border-y border-dna-line">
         {ranked.map((r, i) => (
           <li key={r.author} className="grid gap-x-8 py-5 md:grid-cols-[14rem_1fr]">
             <p className="flex justify-between gap-3 md:row-span-2 md:flex-col md:justify-start md:gap-0"><span className="font-medium">{r.author}, {LEVELS.find((l) => l.id === r.level)!.label.toLowerCase()}</span><span className="tabular-nums text-dna-muted">{r.rating}/5</span></p>
@@ -115,7 +115,7 @@ export function Accessories() {
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Votre usage">
         {p.usage.scenarios.map((s) => <button key={s} type="button" role="radio" aria-checked={s === when} onClick={() => setPicked(s)} className={chip(s === when)}>{s}</button>)}
       </div>
-      <ul className="mt-6 divide-y divide-dna-line border-y border-dna-line" aria-live="polite">
+      <ul className="acc-list mt-6 divide-y divide-dna-line border-y border-dna-line" aria-live="polite">
         {p.accessories!.filter((a) => a.when.includes(when)).map((a) => (
           <li key={a.name} className="grid items-baseline gap-x-8 gap-y-1 py-4 md:grid-cols-[16rem_1fr_auto]">
             <p className="font-medium">{a.name}</p>
@@ -182,6 +182,7 @@ export function BikeService() {
   const [job, setJob] = useState('fit')
   const [slot, setSlot] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  const max = (s: Record<string, { stores: number }>) => Math.max(1, ...Object.values(s).map((v) => v.stores))
   const stock = o.stock[sel.colorId ?? ''] ?? Object.values(o.stock)[0]
   return (
     <Section id="service" title="Magasins et atelier">
@@ -195,7 +196,7 @@ export function BikeService() {
                 <tr key={s} className={`border-t border-dna-line ${sel.sizeId === s ? 'text-dna-accent' : ''}`}>
                   <th scope="row" className="py-3 text-left">{s}{sel.sizeId === s && <span className="sr-only"> (votre taille)</span>}</th>
                   <td>{v.online ? 'Oui' : 'Non'}</td>
-                  <td>{v.stores} magasin{v.stores > 1 ? 's' : ''}</td>
+                  <td><span className="grid grid-cols-[6.5rem_1fr] items-center gap-3"><span>{v.stores} magasin{v.stores > 1 ? 's' : ''}</span><span className="h-1.5 rounded-full bg-dna-line" aria-hidden><span className="block h-full rounded-full bg-dna-accent" style={{ width: `${(v.stores / max(stock)) * 100}%` }} /></span></span></td>
                 </tr>
               ))}
             </tbody>
@@ -281,9 +282,9 @@ export function OfficialSheet() {
     <Section id="official" title="La fiche officielle" intro={o.catchline}>
       <p className="max-w-2xl"><strong>Conçu pour : </strong>{o.designedFor}</p>
       {o.sports.length > 0 && <p className="mt-3 max-w-2xl text-dna-muted first-letter:uppercase">{o.sports.join(', ')}</p>}
-      <div className="mt-6 border-t border-dna-line">
+      <div className="mt-6 grid items-start gap-x-10 md:grid-cols-2">
         {[...o.texts, { title: 'Tests', body: o.labTests }].map((x) => (
-          <details key={x.title} className="border-b border-dna-line">
+          <details key={x.title} className="border-t border-dna-line">
             <summary className="min-h-12 cursor-pointer py-3 font-medium">{sentence(x.title)}<Plus className="h-4 w-4 shrink-0 text-dna-muted" strokeWidth={1.5} aria-hidden /></summary>
             <p className="max-w-3xl whitespace-pre-line pb-5 text-dna-muted">{x.body}</p>
           </details>

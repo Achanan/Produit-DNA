@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ShoppingBag } from 'lucide-react'
-import { compositionById, compositions } from '../data/compositions'
+import { compositions } from '../data/compositions'
 import type { Composition } from '../engine/compose'
 import { moduleVariants } from '../engine/motion'
 import { themeFor, themeToVars } from '../engine/theme'
@@ -18,54 +18,24 @@ import { MuseumLabel } from '../modules/smart'
 import { ComfortPanel } from './ComfortPanel'
 import { Dock } from './Dock'
 import { Readout } from './Readout'
-import { Sweep, type SweepPhase } from './Sweep'
 
-interface Props {
-  productId: string
-  onPick: (id: string) => void
+const BACKDROPS = {
+  socks: lazy(() => import('../categories/socks/SockBackdrop')),
+  bike: lazy(() => import('../categories/bike/BikeBackdrop')),
 }
 
-export function Stage({ productId, onPick }: Props) {
+/** One product page: the composition decides layout, theme and modules. */
+export function Stage({ c: shown }: { c: Composition }) {
   const { prefs, dark } = usePrefs()
   const reducedMotion = useReducedMotion()
   const reduced = !!reducedMotion || prefs.calm
   const rootRef = useRef<HTMLDivElement>(null)
-  const [shown, setShown] = useState<Composition>(() => compositionById(productId) ?? compositions[0])
-  const [sweep, setSweep] = useState<{ from: Composition; to: Composition; phase: SweepPhase } | null>(null)
-  const target = useRef(productId)
-  const [selections, setSelections] = useState<Record<string, Selection>>({})
+  const [sel, setSelection] = useState(() => defaultSelection(shown.product))
   const [nudge, setNudge] = useState(0)
 
-  // Orchestrate the transformation when the routed product changes.
-  useEffect(() => {
-    target.current = productId
-    const next = compositionById(productId)
-    if (!next || next.product.id === shown.product.id) return
-    if (reduced) {
-      setShown(next)
-      return
-    }
-    setSweep((s) => (s ? { ...s, to: next } : { from: shown, to: next, phase: 'cover' }))
-  }, [productId]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const onSweepDone = useCallback((phase: SweepPhase) => {
-    if (phase === 'cover') {
-      const next = compositionById(target.current)!
-      setShown(next)
-      // Jump to the top of the stage while it is hidden by the band.
-      const top = rootRef.current ? rootRef.current.getBoundingClientRect().top + window.scrollY - 64 : 0
-      if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' as ScrollBehavior })
-      setSweep((s) => (s ? { ...s, to: next, phase: 'reveal' } : s))
-    } else {
-      setSweep(null)
-    }
-  }, [])
-
   const p = shown.product
-  const sel = selections[p.id] ?? defaultSelection(p)
-  const setSel = useCallback((patch: Partial<Selection>) => {
-    setSelections((all) => ({ ...all, [p.id]: { ...(all[p.id] ?? defaultSelection(p)), ...patch } }))
-  }, [p])
+  const Backdrop = p.details && BACKDROPS[p.details.kind]
+  const setSel = useCallback((patch: Partial<Selection>) => setSelection((s) => ({ ...s, ...patch })), [])
 
   // Sticky buy bar appears when the in-hero buy panel scrolls away.
   const buyRef = useRef<HTMLDivElement>(null)
@@ -74,10 +44,10 @@ export function Stage({ productId, onPick }: Props) {
   useEffect(() => {
     const el = buyRef.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => setBuyVisible(e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' })
+    const io = new IntersectionObserver(([e]) => setBuyVisible(e.isIntersecting || e.boundingClientRect.top > 0), { rootMargin: '-64px 0px 0px 0px' })
     io.observe(el)
     return () => io.disconnect()
-  }, [shown])
+  }, [])
   useEffect(() => {
     const el = rootRef.current
     if (!el) return
@@ -98,29 +68,23 @@ export function Stage({ productId, onPick }: Props) {
 
   return (
     <StageContext.Provider value={ctx}>
-      <div onKeyDown={onArrowKeys} ref={rootRef} id="experience" className="dna-stage relative min-h-screen scroll-mt-16" style={{ ...vars, colorScheme: theme.scheme }} data-archetype={shown.archetype.id}>
-        <Dock items={compositions} current={productId} onPick={onPick} />
+      <div onKeyDown={onArrowKeys} ref={rootRef} id="experience" className="dna-stage relative min-h-screen pt-16" style={{ ...vars, colorScheme: theme.scheme }} data-archetype={shown.archetype.id}>
+        {Backdrop && !prefs.calm && <Suspense><Backdrop still={reduced} /></Suspense>}
+        <Dock others={compositions.filter((c) => c !== shown)} modules={arrange(shown.modules, prefs.level, prefs.calm)} />
         <ComfortPanel product={p} />
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.main key={p.id} id="product" className="overflow-x-clip" aria-label={`${p.name} — présentation ${shown.archetype.label}`} exit={reduced ? { opacity: 0 } : { opacity: 0 }} transition={{ duration: 0.22 }}>
-            {/* Each keyed view carries its own context snapshot, so outgoing modules keep reading their own product while they exit. */}
-            <StageContext.Provider value={ctx}>
-              <Hero ref={buyRef} />
-              {!prefs.calm && <MuseumLabel />}
-              <Suspense fallback={<div className="min-h-[60vh]" />}>
-                {arrange(shown.modules, prefs.level, prefs.calm).map((id) => {
-                  const M = MODULES[id]
-                  return M ? <M key={id} /> : null
-                })}
-              </Suspense>
-              {!prefs.calm && <Readout />}
-            </StageContext.Provider>
-          </motion.main>
-        </AnimatePresence>
-        <BuyBar show={!buyVisible && stageVisible && !sweep} />
+        <main id="product" className="relative scroll-mt-32 overflow-x-clip" aria-label={`${p.name} — présentation ${shown.archetype.label}`}>
+          <Hero ref={buyRef} />
+          {!prefs.calm && <MuseumLabel />}
+          <Suspense fallback={<div className="min-h-[60vh]" />}>
+            {arrange(shown.modules, prefs.level, prefs.calm).map((id) => {
+              const M = MODULES[id]
+              return M ? <M key={id} /> : null
+            })}
+          </Suspense>
+          {!prefs.calm && <Readout />}
+        </main>
+        <BuyBar show={!buyVisible && stageVisible} />
       </div>
-      <AnimatePresence>{sweep && <Sweep key="sweep" from={sweep.from} to={sweep.to} phase={sweep.phase} onDone={onSweepDone} />}</AnimatePresence>
-      <p className="sr-only" aria-live="polite">{`Produit affiché : ${p.name}. Présentation ${shown.archetype.label}.`}</p>
     </StageContext.Provider>
   )
 }
@@ -138,7 +102,7 @@ function BuyBar({ show }: { show: boolean }) {
           aria-label="Achat rapide"
           initial={reduced ? { opacity: 0 } : { y: 90 }} animate={reduced ? { opacity: 1 } : { y: 0 }} exit={reduced ? { opacity: 0 } : { y: 90 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-dna-line bg-dna-surface pb-[env(safe-area-inset-bottom)]"
+          className="buy-bar fixed inset-x-0 bottom-0 z-30 border-t border-dna-line bg-dna-surface pb-[env(safe-area-inset-bottom)]"
         >
           <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:px-10">
             <div className="min-w-0 flex-1">

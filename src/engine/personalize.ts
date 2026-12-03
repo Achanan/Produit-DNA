@@ -129,7 +129,7 @@ function computed(p: Product, items: { label: string; value: string | number }[]
 const FIRST: Record<Level, string[]> = {
   debutant: ['size', 'comfort', 'benefits', 'service'],
   regulier: [],
-  expert: ['geometry', 'components', 'specs', 'materials', 'resistance'],
+  expert: ['geometry', 'components', 'gears', 'specs', 'materials', 'resistance'],
 }
 const HIDDEN_FOR_BEGINNER = ['specs']
 /** Calm mode keeps only what is needed to choose, buy and look after the product. */

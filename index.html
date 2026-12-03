@@ -8,9 +8,16 @@
     <meta name="description" content="Une page produit qui change de forme selon l'article, son public et son niveau." />
     <meta name="theme-color" content="#F4F4F4" />
     <script>
+      // Links made before the products had their own pages.
+      const old = { 'chaussettes-rs100': 'chaussettes.html', 'gravel-grvl-af': 'velo.html' }[location.hash.replace(/^#(p-|\/p\/)/, '')]
+      if (old) location.replace(old)
+    </script>
+    <script>
       // Sets dark mode before the first paint, so the page never flashes white.
       try {
-        const t = JSON.parse(localStorage.getItem('product-dna-prefs-v1') || '{}').theme || 'auto'
+        const p = JSON.parse(localStorage.getItem('product-dna-prefs-v1') || '{}')
+        const t = p.theme || 'auto'
+        if (p.calm) document.documentElement.classList.add('calm')
         if (t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
       } catch {}
     </script>

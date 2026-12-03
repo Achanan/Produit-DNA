@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { officialPhotos } from '../lib/photos'
 import type { Product } from '../data/types'
 
+export const BIKE_ALT = ['Vélo vu de côté', 'Vélo vu de trois quarts avant', 'Trois cyclistes sur un chemin de terre', 'Vélo vu de trois quarts arrière', 'Guide officiel des tailles', 'Tableau officiel des cotes du cadre', 'Transmission', 'Cintre et leviers', 'Fourche et frein avant', 'Selle', 'Arrière du cadre', 'Pneu Hutchinson Touareg']
 const ALT: Record<string, string[]> = {
-  bike: ['Vélo vu de côté', 'Vélo vu de trois quarts avant', 'Trois cyclistes sur un chemin de terre', 'Vélo vu de trois quarts arrière', 'Guide officiel des tailles', 'Tableau officiel des cotes du cadre', 'Transmission', 'Cintre et leviers', 'Fourche et frein avant', 'Selle', 'Arrière du cadre', 'Pneu Hutchinson Touareg'],
+  bike: BIKE_ALT,
   socks: ['Lot de trois paires', 'Chaussette vue de trois quarts', 'Détail de la pointe', 'Chaussette vue de dos', 'Chaussette vue de côté'],
 }
 
@@ -13,7 +14,8 @@ export function Photo({ src, alt, className, small }: { src?: string; alt: strin
   return <img src={`${import.meta.env.BASE_URL}official/${src}-${small ? 300 : 1400}.webp`} alt={alt} loading="lazy" decoding="async" className={className} />
 }
 
-export function Gallery({ product: p, colorId }: { product: Product; colorId?: string }) {
+/** `first` replaces the first photo, for products that show it in their own way. */
+export function Gallery({ product: p, colorId, first }: { product: Product; colorId?: string; first?: ReactNode }) {
   const list = officialPhotos(p.id, colorId)
   const [pos, setPos] = useState(0)
   const alts = ALT[p.details?.kind ?? ''] ?? []
@@ -22,7 +24,7 @@ export function Gallery({ product: p, colorId }: { product: Product; colorId?: s
   return (
     <figure aria-label="Photos du produit" className="min-w-0">
       <div className="wall aspect-square overflow-hidden sm:aspect-[4/3]">
-        <Photo src={list[i]} alt={`${p.name} : ${alts[i] ?? `photo ${i + 1}`}`} className={`exhibit h-full w-full ${i === 0 && p.details?.kind === 'bike' ? 'object-cover object-[50%_65%]' : 'object-contain'}`} />
+        {i === 0 && first ? first : <Photo src={list[i]} alt={`${p.name} : ${alts[i] ?? `photo ${i + 1}`}`} className={`exhibit h-full w-full object-contain`} />}
       </div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-1" role="group" aria-label="Choisir une photo">
         {list.map((src, k) => (

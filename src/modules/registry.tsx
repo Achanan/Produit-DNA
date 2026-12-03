@@ -25,15 +25,9 @@ export const MODULES: Record<string, ComponentType> = {
   'sock-resistance': SockResistance,
   'bike-geometry': pick('bike', 'BikeGeometry'),
   'bike-components': pick('bike', 'BikeComponents'),
+  'bike-gears': pick('bike', 'BikeGears'),
   'bike-terrain': pick('bike', 'BikeTerrain'),
   'sock-comfort-map': pick('socks', 'SockComfortMap'),
   'sock-size-finder': pick('socks', 'SockSizeFinder'),
   'sock-materials': pick('socks', 'SockMaterials'),
-}
-
-/** Warm the category chunks once the page is idle so switching never waits on the network. */
-export function preloadModules() {
-  const run = () => Object.values(load).forEach((l) => l())
-  if ('requestIdleCallback' in window) (window as Window).requestIdleCallback(run, { timeout: 2500 })
-  else setTimeout(run, 1200)
 }

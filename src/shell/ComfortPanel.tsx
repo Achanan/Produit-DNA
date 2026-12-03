@@ -15,7 +15,7 @@ export function ComfortPanel({ product }: { product: Product }) {
     { k: 'calm', label: 'Lecture épurée' }, { k: 'contrast', label: 'Contraste renforcé' }, { k: 'spacing', label: 'Texte aéré' },
   ]
   return (
-    <section aria-label="Confort de lecture" className="border-b border-dna-line bg-dna-surface">
+    <section aria-label="Confort de lecture" className="comfort relative z-20 border-b border-dna-line bg-dna-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-3 py-2 md:px-10">
         <button type="button" aria-expanded={open} aria-controls="comfort-options" onClick={() => setOpen((v) => !v)} className={btn}><Accessibility className="h-4 w-4" strokeWidth={1.5} aria-hidden /> Confort de lecture</button>
         <Speech key={`${product.id}-${prefs.level}`} product={product} />

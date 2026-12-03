@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
+      // One real page per product, plus the home page.
+      input: ['index.html', 'chaussettes.html', 'velo.html'],
       output: { manualChunks: (id) => (id.includes('framer-motion') || id.includes('motion-dom') ? 'motion' : undefined) },
     },
   },

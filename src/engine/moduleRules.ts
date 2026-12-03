@@ -19,5 +19,6 @@ export const MODULE_RULES: Record<string, (p: Product) => boolean> = {
   'sock-materials': (p) => p.details?.kind === 'socks' && p.details.composition.length > 0,
   'bike-geometry': (p) => p.details?.kind === 'bike' && p.details.geometry.length > 0,
   'bike-components': (p) => p.details?.kind === 'bike' && p.details.components.length > 0,
+  'bike-gears': (p) => p.details?.kind === 'bike' && p.specs.some((g) => g.items.some((i) => i.label === 'Cassette')),
   'bike-terrain': (p) => p.details?.kind === 'bike' && p.details.terrain.length > 0,
 }

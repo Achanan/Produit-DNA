@@ -35,6 +35,7 @@ export const FONTS = {
   inter: "'Inter Variable', system-ui, sans-serif",
   bricolage: "'Bricolage Grotesque Variable', 'Inter Variable', sans-serif",
   barlow: "'Barlow Condensed', 'Inter Variable', sans-serif",
+  nunito: "'Nunito Variable', 'Inter Variable', sans-serif",
   mono: "'JetBrains Mono Variable', ui-monospace, monospace",
 }
 

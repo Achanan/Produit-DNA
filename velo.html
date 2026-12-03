@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr" data-product="gravel-grvl-af">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Van Rysel GRVL AF Apex — Product DNA</title>
+    <meta name="description" content="Géométrie, composants, tailles et atelier pour le vélo gravel." />
+    <meta name="theme-color" content="#F4F4F4" />
+    <script>
+      // Sets dark mode before the first paint, so the page never flashes white.
+      try {
+        const p = JSON.parse(localStorage.getItem('product-dna-prefs-v1') || '{}')
+        const t = p.theme || 'auto'
+        if (p.calm) document.documentElement.classList.add('calm')
+        if (t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

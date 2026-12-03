@@ -1,36 +1,61 @@
-import { motion } from 'framer-motion'
-import { Dna } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Dna } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import type { Composition } from '../engine/compose'
-import { Photo } from '../modules/photos'
-import { officialPhotos } from '../lib/photos'
+import { HOME, pageOf } from '../lib/pages'
 
-interface Props {
-  items: Composition[]
-  current: string
-  onPick: (id: string) => void
+/** Module → section it draws, and the short name of its link. */
+const LINKS: Record<string, [string, string]> = {
+  'bike-geometry': ['geometry', 'Taille'], 'bike-components': ['components', 'Pièces'], 'bike-gears': ['gears', 'Vitesses'], 'bike-service': ['service', 'Atelier'], 'bike-terrain': ['terrain', 'Terrain'],
+  'sock-size-finder': ['size', 'Taille'], 'sock-comfort-map': ['comfort', 'Zones'], 'sock-resistance': ['resistance', 'Résistance'],
+  reviews: ['reviews', 'Avis'], 'second-life': ['second-life', 'Seconde vie'],
 }
 
-/** Sticky product switcher inside the stage. It lives in the themed area, so it morphs too. */
-export function Dock({ items, current, onPick }: Props) {
+/** Section being read, for the link to underline. */
+function useCurrent(ids: string) {
+  const [now, setNow] = useState('')
+  useEffect(() => {
+    let raf = 0
+    const read = () => {
+      raf = 0
+      let found = ''
+      for (const id of ids.split(' ')) {
+        const el = document.getElementById(`section-${id}`)
+        if (el && el.getBoundingClientRect().top < 200 && el.getBoundingClientRect().bottom > 200) found = id
+      }
+      setNow(found)
+    }
+    const on = () => { raf ||= requestAnimationFrame(read) }
+    window.addEventListener('scroll', on, { passive: true })
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+  }, [ids])
+  return now
+}
+
+/** Sticky bar of a product page: back to the room, on to the other product's page. */
+export function Dock({ others, modules }: { others: Composition[]; modules: string[] }) {
+  const links = modules.flatMap((m) => (LINKS[m] ? [LINKS[m]] : []))
+  const now = useCurrent(links.map(([id]) => id).join(' '))
+  const link = 'flex min-h-11 shrink-0 items-center gap-2 rounded-dna-sm px-3 text-sm whitespace-nowrap'
   return (
-    <nav aria-label="Changer de produit" className="sticky top-16 z-30 border-b border-dna-line bg-dna-bg/95 backdrop-blur-sm">
+    <nav aria-label="Pages produit" className="dock sticky top-16 z-30 border-b border-dna-line bg-dna-bg/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2 md:px-10">
-        <ul className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto">
-          {items.map((c) => {
-            const on = c.product.id === current
-            return (
-              <li key={c.product.id} className="shrink-0">
-                <button type="button" onClick={() => onPick(c.product.id)} aria-current={on ? 'page' : undefined}
-                  className={`relative flex min-h-11 items-center gap-2.5 rounded-dna-sm px-3 text-sm transition-colors duration-200 ${on ? 'text-dna-accent-ink' : 'text-dna-muted hover:text-dna-ink'}`}>
-                  {on && <motion.span layoutId="dock-pill" className="absolute inset-0 rounded-dna-sm bg-dna-accent" transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }} />}
-                  <span className="relative h-8 w-8 overflow-hidden rounded-full bg-[#F4F4F4]" aria-hidden><Photo src={officialPhotos(c.product.id)[0]} alt="" small className="h-full w-full object-cover" /></span>
-                  <span className="relative whitespace-nowrap font-medium">{c.profile?.label ?? c.product.sport}</span>
-                </button>
-              </li>
-            )
-          })}
+        <a href={HOME} className={`${link} text-dna-muted hover:text-dna-ink`}>
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden />La salle
+        </a>
+        <ul className="mx-auto hidden lg:flex">
+          {links.map(([id, name]) => (
+            <li key={id}><a href={`#section-${id}`} aria-current={now === id ? 'location' : undefined}
+              className={`flex min-h-11 items-center px-2.5 text-sm whitespace-nowrap underline-offset-8 hover:text-dna-ink ${now === id ? 'text-dna-ink underline decoration-2' : 'text-dna-muted'}`}>{name}</a></li>
+          ))}
         </ul>
-        <a href="#dna-readout" className="flex min-h-11 shrink-0 items-center gap-2 rounded-dna-sm border border-dna-line px-3 text-sm hover:border-dna-ink">
+        <div className="no-scrollbar flex min-w-0 flex-1 justify-end lg:flex-none gap-2 overflow-x-auto">
+          {others.map((c) => (
+            <a key={c.product.id} href={pageOf(c.product.id)} className={`${link} text-dna-muted hover:text-dna-ink`}>
+              <span><span className="sr-only">Voir la page : </span>{c.profile?.label ?? c.product.sport}</span><ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+            </a>
+          ))}
+        </div>
+        <a href="#dna-readout" className={`${link} border border-dna-line hover:border-dna-ink`}>
           <Dna className="h-4 w-4" strokeWidth={1.5} aria-hidden /><span className="hidden md:inline">Pourquoi cette page</span><span className="sr-only md:hidden">Pourquoi cette page</span>
         </a>
       </div>
