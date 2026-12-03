@@ -58,7 +58,7 @@ export function SizeGrid({ sizes, value, onChange, label = 'Taille', data, inval
               }`}
             >
               <span className="block leading-tight">{s.label}</span>
-              {s.hint && <span className={`block whitespace-nowrap text-xs leading-tight ${on ? 'opacity-80' : 'text-dna-muted'}`}>{s.hint}</span>}
+              {s.hint && <span className={`block whitespace-nowrap text-xs leading-tight ${on ? '' : 'text-dna-muted'}`}>{s.hint}</span>}
               {out && <span className="sr-only"> (épuisé)</span>}
             </button>
           )

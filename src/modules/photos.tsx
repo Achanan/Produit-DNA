@@ -14,6 +14,13 @@ export function Photo({ src, alt, className, small }: { src?: string; alt: strin
   return <img src={`${import.meta.env.BASE_URL}official/${src}-${small ? 300 : 1400}.webp`} alt={alt} loading="lazy" decoding="async" className={className} />
 }
 
+/** The same photo without its backdrop. The outdoor photo and the two size charts keep theirs (charts must stay readable). */
+const SOLID = new Set(['8766974-2', '8766974-4', '8766974-5', '8795951-0', '8795952-0'])
+export function CutPhoto({ src, alt, className = '' }: { src?: string; alt: string; className?: string }) {
+  if (!src || SOLID.has(src)) return <Photo src={src} alt={alt} className={className} />
+  return <img src={`${import.meta.env.BASE_URL}cutouts/full/${src}.webp`} alt={alt} decoding="async" className={`cut-photo ${className}`} />
+}
+
 /** `first` replaces the first photo, for products that show it in their own way. */
 export function Gallery({ product: p, colorId, first }: { product: Product; colorId?: string; first?: ReactNode }) {
   const list = officialPhotos(p.id, colorId)
@@ -24,7 +31,7 @@ export function Gallery({ product: p, colorId, first }: { product: Product; colo
   return (
     <figure aria-label="Photos du produit" className="min-w-0">
       <div className="wall aspect-square overflow-hidden sm:aspect-[4/3]">
-        {i === 0 && first ? first : <Photo src={list[i]} alt={`${p.name} : ${alts[i] ?? `photo ${i + 1}`}`} className={`exhibit h-full w-full object-contain`} />}
+        {i === 0 && first ? first : <CutPhoto src={list[i]} alt={`${p.name} : ${alts[i] ?? `photo ${i + 1}`}`} className={`exhibit h-full w-full object-contain`} />}
       </div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-1" role="group" aria-label="Choisir une photo">
         {list.map((src, k) => (

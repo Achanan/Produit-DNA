@@ -1,7 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Check, Minus, Plus, Trash2, X } from 'lucide-react'
+import { Minus, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useCart } from '../state/cart'
+import { useCart, type CartLine } from '../state/cart'
+import { Checkout, Ticket, type Order } from './Checkout'
+import { ConfirmRemove } from './ConfirmRemove'
 import { Photo } from '../modules/photos'
 import { money } from '../lib/format'
 
@@ -9,16 +11,20 @@ export function CartDrawer() {
   const cart = useCart()
   const reduced = useReducedMotion()
   const panel = useRef<HTMLDivElement>(null)
-  const [placed, setPlaced] = useState(false)
+  const [paying, setPaying] = useState(false)
+  const [order, setOrder] = useState<Order | null>(null)
+  const [asked, setAsked] = useState<CartLine | null>(null)
 
   useEffect(() => {
     if (!cart.open) return
     const prev = document.activeElement as HTMLElement | null
     panel.current?.querySelector<HTMLElement>('button')?.focus()
     const onKey = (e: KeyboardEvent) => {
+      // The confirmation popup handles its own keys.
+      if (document.querySelector('dialog[open]')) return
       if (e.key === 'Escape') cart.setOpen(false)
       if (e.key === 'Tab' && panel.current) {
-        const f = panel.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')
+        const f = panel.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), a[href]')
         if (!f.length) return
         const first = f[0], last = f[f.length - 1]
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
@@ -31,7 +37,9 @@ export function CartDrawer() {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
       prev?.focus()
-      setPlaced(false)
+      setPaying(false)
+      setOrder(null)
+      setAsked(null)
     }
   }, [cart.open]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -45,17 +53,15 @@ export function CartDrawer() {
             initial={reduced ? { opacity: 0 } : { x: '100%' }} animate={reduced ? { opacity: 1 } : { x: 0 }} exit={reduced ? { opacity: 0 } : { x: '100%' }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
             <div className="flex items-center justify-between border-b border-shell-line px-5 py-4">
-              <h2 id="cart-title" className="text-lg font-medium">Votre panier ({cart.count})</h2>
+              <h2 id="cart-title" className="text-lg font-medium">{order ? 'Votre ticket' : `Votre panier (${cart.count})`}</h2>
               <button type="button" onClick={() => cart.setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-shell-ink/10" aria-label="Fermer le panier">
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
-            {placed ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center" role="status">
-                <span className="grid h-14 w-14 place-items-center btn-solid"><Check aria-hidden /></span>
-                <p className="text-xl font-medium">Commande simulée</p>
-                <p className="text-shell-muted">Ceci est une démonstration. Aucun paiement ni commande n'a été envoyé.</p>
-              </div>
+            {order ? (
+              <Ticket order={order} onClose={() => cart.setOpen(false)} />
+            ) : paying && cart.lines.length > 0 ? (
+              <Checkout lines={cart.lines} total={cart.subtotal} onBack={() => setPaying(false)} onDone={(o) => { setOrder(o); setPaying(false); cart.clear() }} />
             ) : cart.lines.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
                 <p className="text-lg font-medium">Votre panier est vide</p>
@@ -72,14 +78,14 @@ export function CartDrawer() {
                         {l.variantLabel && <p className="text-sm text-shell-muted">{l.variantLabel}</p>}
                         <div className="mt-2 flex items-center justify-between">
                           <div className="flex items-center rounded-lg border border-shell-line" role="group" aria-label={`Quantité : ${l.name}`}>
-                            <button type="button" className="grid h-11 w-10 place-items-center" aria-label="Diminuer" onClick={() => cart.setQty(l.key, l.qty - 1)}><Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden /></button>
+                            <button type="button" className="grid h-11 w-10 place-items-center" aria-label="Diminuer" onClick={() => (l.qty > 1 ? cart.setQty(l.key, l.qty - 1) : setAsked(l))}><Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden /></button>
                             <span className="w-6 text-center font-mono text-sm">{l.qty}</span>
                             <button type="button" className="grid h-11 w-10 place-items-center" aria-label="Augmenter" onClick={() => cart.setQty(l.key, l.qty + 1)}><Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden /></button>
                           </div>
                           <span className="font-mono">{money(l.unitPrice * l.qty)}</span>
                         </div>
                       </div>
-                      <button type="button" className="grid h-11 w-11 place-items-center self-start rounded-full text-shell-muted hover:text-shell-ink" aria-label={`Retirer ${l.name}`} onClick={() => cart.remove(l.key)}>
+                      <button type="button" className="grid h-11 w-11 place-items-center self-start rounded-full text-shell-muted hover:text-shell-ink" aria-label={`Retirer ${l.name}`} onClick={() => setAsked(l)}>
                         <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
                       </button>
                     </motion.li>
@@ -87,16 +93,21 @@ export function CartDrawer() {
                 </AnimatePresence>
               </ul>
             )}
-            {!placed && cart.lines.length > 0 && (
+            {!order && !paying && cart.lines.length > 0 && (
               <div className="border-t border-shell-line p-5">
                 <div className="flex justify-between text-lg"><span>Sous-total</span><span className="font-mono font-medium">{money(cart.subtotal)}</span></div>
-                <p className="mt-1 text-sm text-shell-muted">Livraison calculée au paiement.</p>
-                <button type="button" onClick={() => { setPlaced(true); cart.clear() }} className="btn-solid mt-4 min-h-12 w-full font-medium">
-                  Payer (simulation)
+                <p className="mt-1 text-sm text-shell-muted">Livraison à choisir à l'étape suivante.</p>
+                <button type="button" onClick={() => setPaying(true)} className="btn-solid mt-4 min-h-12 w-full font-medium">
+                  Commander (simulation)
                 </button>
               </div>
             )}
           </motion.div>
+          {asked && <ConfirmRemove line={asked} onCancel={() => setAsked(null)} onConfirm={() => {
+            cart.remove(asked.key)
+            setAsked(null)
+            requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>('button')?.focus())
+          }} />}
         </div>
       )}
     </AnimatePresence>

@@ -6,7 +6,7 @@ import { officialPhotos } from '../../lib/photos'
 import { gearsOf } from '../../lib/gears'
 import { specValue } from '../../lib/format'
 import { BuyPanel } from '../../modules/BuyPanel'
-import { BIKE_ALT, Photo } from '../../modules/photos'
+import { BIKE_ALT, CutPhoto, Photo } from '../../modules/photos'
 import { useStage } from '../../state/stage'
 import { SpeedLines } from './SpeedLines'
 import { onRide, ride } from './ride'
@@ -73,7 +73,7 @@ export const BikeHero = forwardRef<HTMLDivElement>(function BikeHero(_, buyRef) 
                     {at === 0 && !reduced && <><span className="spin rear" aria-hidden /><span className="spin front" aria-hidden /></>}
                     <img src={`${import.meta.env.BASE_URL}cutouts/${src}.webp`} alt={alt} draggable={false} />
                   </span>
-                ) : <Photo src={src} alt={alt} className="h-full w-full object-contain" />}
+                ) : <CutPhoto src={src} alt={alt} className="bike-close" />}
               </motion.div>
             </AnimatePresence>
           </div>

@@ -5,7 +5,7 @@ import type { SockDetails } from '../../data/types'
 import { useStage } from '../../state/stage'
 import { Section } from '../../modules/Section'
 import { Swatches } from '../../modules/controls'
-import { Photo } from '../../modules/photos'
+import { CutPhoto } from '../../modules/photos'
 import { officialPhotos } from '../../lib/photos'
 
 /** Where each zone sits on the official side photo, in % of the cropped frame. */
@@ -28,7 +28,7 @@ export function SockComfortMap() {
       <div className="grid items-center gap-8 md:grid-cols-2">
         <div className="relative mx-auto w-full max-w-md">
           <div className="wall soft-sides aspect-square overflow-hidden">
-            <Photo src={officialPhotos(p.id, sel.colorId)[4]} alt={`Chaussette vue de côté, zone : ${z.label}`} className="exhibit h-full w-full scale-[1.4] object-cover" />
+            <CutPhoto src={officialPhotos(p.id, sel.colorId)[4]} alt={`Chaussette vue de côté, zone : ${z.label}`} className="exhibit h-full w-full scale-[1.4] object-cover" />
           </div>
           {d.zones.map((x) => {
             const pos = ZONE_POS[x.id]

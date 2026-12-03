@@ -163,7 +163,7 @@ html.dark {
 /* ---------- home page: turning ring ---------- */
 .runway { --ink: #1B1C1A; --silk: cubic-bezier(.16, 1, .3, 1); }
 @media (min-width: 1024px) { .runway { min-height: max(600px, calc(100svh - 64px)); } }
-.ring-stage { position: relative; flex: 1 1 auto; min-height: 380px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; container-type: size; }
+.ring-stage { position: relative; isolation: isolate; flex: 1 1 auto; min-height: 380px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; container-type: size; }
 @media (max-width: 1023px) { .ring-stage { height: 52svh; flex: none; } }
 .ring-stage.is-dragging { cursor: grabbing; }
 .ring-stage:focus-visible { outline-offset: -3px; }
@@ -237,7 +237,7 @@ html.dark {
 
 /* ---------- bike page ---------- */
 @media (min-width: 1024px) { .bike-hero { min-height: max(600px, calc(100svh - 186px)); } }
-.bike-stage { --dna-line: #101114; position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #FF5F24; color: #101114; container-type: inline-size; }
+.bike-stage { --dna-line: #101114; position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #FF5F24; color: #101114; container-type: inline-size; }
 .bike-title { color: #101114; margin-top: 10px; font-size: clamp(4rem, 18.5cqw, 15rem); line-height: .86; letter-spacing: -.02em; white-space: nowrap; }
 .bike-view { position: relative; flex: 1 1 auto; min-height: 300px; }
 /* The cut-out climbs over the lower part of the name. */
@@ -265,7 +265,7 @@ html.dark {
   .bike-terrain > img { position: absolute; inset: 0; height: 100%; width: 72%; object-position: 50% 70%; }
   .bike-terrain-in { position: relative; display: flex; flex-direction: column; justify-content: center; width: 40%; margin-left: auto; padding: 64px 56px; background: #14171C; }
 }
-.bike-parts .wall, .dark .bike-parts .wall { background: #F5F5F5; border-radius: 0; }
+.bike-parts .wall, .dark .bike-parts .wall { background: #FF5F24; border-radius: 0; }
 
 /* ====================================================================
    Two products, two worlds. Same modules, nothing else in common.
@@ -406,3 +406,28 @@ html[data-product=gravel-grvl-af] footer { position: relative; color-scheme: dar
 @media (prefers-reduced-motion: reduce) { .cloud, .drift, .soft-gallery .sock-line > div, .bike-cut.is-side > img, .dock::after { animation: none !important; } }
 [data-archetype=effortless] .mod { scroll-margin-top: 140px; }
 [data-archetype=effortless] .soft-hero { padding-top: 20px; }
+
+/* ---------- photos without backdrop ---------- */
+.dna-stage .cut-photo, .dna-stage .wall .cut-photo.exhibit { background: none; border-radius: 0; mix-blend-mode: normal; filter: none; }
+[data-archetype=effortless] .mod .wall:has(.cut-photo), .soft-gallery > figure > .wall > .cut-photo { background: none; }
+/* Dark socks on a dark page need a soft light behind them. */
+.dark [data-archetype=effortless] :is(.cut-photo, .sock-line img) { filter: drop-shadow(0 0 22px rgb(255 214 226 / .38)) !important; }
+.bike-view:not(.is-cut) { min-height: 380px; }
+.bike-close { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+/* Close-ups are cut by the photo's edge: fade that edge out. */
+.bike-close.cut-photo { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-size: auto 100%; width: auto; max-width: 100%; aspect-ratio: 1; }
+.soft-gallery > figure > .wall > .cut-photo { aspect-ratio: 1; width: auto; margin-inline: auto; mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(transparent, #000 14%); mask-composite: intersect; }
+html:not(.dark) [data-archetype=effortless] .cut-photo { filter: drop-shadow(0 14px 18px rgb(90 50 60 / .28)) !important; }
+
+/* ---------- cart: confirmation popup and ticket ---------- */
+.confirm { width: min(24rem, calc(100vw - 32px)); margin: auto; padding: 0; border: 0; border-radius: 24px; background: var(--color-shell-raised); color: var(--color-shell-ink); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .5); animation: pop .35s cubic-bezier(.34, 1.4, .64, 1); }
+.confirm::backdrop { background: rgb(0 0 0 / .55); }
+@keyframes pop { from { opacity: 0; transform: scale(.9) translateY(16px) } }
+.ticket-slot { overflow: hidden; border-top: 6px solid var(--color-shell-ink); border-radius: 6px; padding: 0 10px 12px; }
+.ticket { padding: 24px 20px 28px; background: #FFFDF8; color: #1B1C1A; font: 14px/1.5 var(--font-mono); animation: print 1.4s cubic-bezier(.3, .8, .4, 1) both; filter: drop-shadow(0 8px 12px rgb(0 0 0 / .14));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px)); }
+.ticket small { color: #5C5E59; }
+.ticket-code { display: block; height: 48px; margin: 20px 0 10px; background: repeating-linear-gradient(90deg, #1B1C1A 0 2px, transparent 2px 5px, #1B1C1A 5px 9px, transparent 9px 11px, #1B1C1A 11px 12px, transparent 12px 16px); }
+@keyframes print { from { transform: translateY(-100%) } }
+.calm :is(.confirm, .ticket) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .confirm, .ticket { animation: none; } }

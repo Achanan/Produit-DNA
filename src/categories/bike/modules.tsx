@@ -6,7 +6,7 @@ import { useStage } from '../../state/stage'
 import { Section } from '../../modules/Section'
 import { specValue } from '../../lib/format'
 import { BikeArt } from './BikeArt'
-import { Photo } from '../../modules/photos'
+import { CutPhoto, Photo } from '../../modules/photos'
 import { officialPhotos } from '../../lib/photos'
 import { recommendSize } from './geometry'
 
@@ -127,7 +127,7 @@ export function BikeComponents() {
         <div className="min-w-0 lg:col-span-7">
           <div className="bike-parts relative lg:sticky lg:top-36">
             <div className="wall overflow-hidden rounded-dna">
-              <Photo src={officialPhotos(c.product.id)[0]} alt="Vélo vu de côté" className="exhibit aspect-[16/10] w-full object-cover object-[50%_60%]" />
+              <CutPhoto src={officialPhotos(c.product.id)[0]} alt="Vélo vu de côté" className="exhibit aspect-[16/10] w-full object-cover object-[50%_60%]" />
             </div>
             {d.components.map((x, i) => {
               const a = PART_POS[x.id]
