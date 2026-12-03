@@ -28,19 +28,10 @@ export interface PackVariant {
   qty: number
   price: number
 }
-export interface BuildVariant {
-  id: string
-  name: string
-  price: number
-  summary: string
-  specs: Record<string, string>
-}
-
 export interface Variants {
   colors?: ColorVariant[]
   sizes?: SizeVariant[]
   packs?: PackVariant[]
-  builds?: BuildVariant[]
 }
 
 /* ---------- category-specific details (discriminated by category) ---------- */
@@ -51,6 +42,7 @@ export interface BikeGeometryRow {
   riderMax: number
   stack: number
   reach: number
+  topTube: number
   seatTube: number
   headTubeLength: number
   headTubeAngle: number
@@ -83,32 +75,7 @@ export interface SockDetails {
   care: string[]
 }
 
-export interface ShoeDetails {
-  kind: 'shoe'
-  heelStack: number
-  forefootStack: number
-  drop: number
-  weightGrams: number
-  weightRefSize: string
-  cushioning: number
-  responsiveness: number
-  terrain: { label: string; score: number }[]
-  distances: string[]
-}
-
-export interface TentDetails {
-  kind: 'tent'
-  capacity: number
-  floor: { length: number; width: number }
-  vestibules: number
-  peakHeight: number
-  packed: { length: number; diameter: number; weightKg: number }
-  hydrostaticHead: { fly: number; floor: number }
-  pitchSteps: string[]
-  pitchMinutes: number
-}
-
-export type ProductDetails = BikeDetails | SockDetails | ShoeDetails | TentDetails
+export type ProductDetails = BikeDetails | SockDetails
 
 export interface Product {
   id: string
@@ -134,6 +101,21 @@ export interface Product {
   media: { alt: string; images?: string[] }
   presentation?: { profile?: string; archetype?: string; emphasis?: string[] }
   details?: ProductDetails
+  /** true when price, stock, rating and composition come from the official Decathlon file */
+  official?: boolean
+  accessories?: { name: string; why: string; when: string[]; ref?: string }[]
+  /** demo reviews: the official files only hold the average and the count */
+  reviews?: Review[]
+  museum?: { room: string; title: string; story: string; lesson: string }
+}
+
+export type Level = 'debutant' | 'regulier' | 'expert'
+export interface Review {
+  author: string
+  rating: number
+  level: Level
+  days: number
+  text: string
 }
 
 export interface Dataset {

@@ -21,6 +21,6 @@ export function moduleVariants(m: MotionPersonality, reduced: boolean): Variants
       ...(m.blur ? { filter: 'blur(0px)' } : {}),
       transition: { ...m.transition, delay: i * m.stagger },
     }),
-    exit: { opacity: 0, y: -10, filter: 'blur(6px)', transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } },
+    exit: { opacity: 0, transition: { duration: 0.18 } },
   }
 }

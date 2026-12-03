@@ -7,7 +7,7 @@ export interface CartLine {
   variantLabel: string
   unitPrice: number
   qty: number
-  swatch?: string
+  photo?: string
 }
 
 type Action =
@@ -31,7 +31,7 @@ function reducer(state: CartLine[], a: Action): CartLine[] {
   }
 }
 
-const KEY = 'product-dna-cart-v1'
+const KEY = 'product-dna-cart-v2'
 function load(): CartLine[] {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '[]')

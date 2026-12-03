@@ -11,6 +11,9 @@ export interface Trait {
 
 export type DNA = Record<TraitKey, Trait>
 
+const LEVEL_FR = { beginner: 'débutant', all: 'tous', enthusiast: 'confirmé', expert: 'expert' }
+const INTENSITY_FR = { light: 'léger', moderate: 'modéré', intense: 'intense' }
+const ENV_FR = { indoor: 'intérieur', road: 'route', mixed: 'mixte', trail: 'sentier', outdoor: 'plein air', water: 'eau' }
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
 const round = (n: number) => Math.round(n * 100) / 100
 
@@ -40,33 +43,33 @@ export function sequence(p: Product): DNA {
   const exposure = ENV[p.usage.environment]
 
   const v = p.variants
-  const dims = [v.colors?.length, v.sizes?.length, v.packs?.length, v.builds?.length].filter(Boolean) as number[]
+  const dims = [v.colors?.length, v.sizes?.length, v.packs?.length].filter(Boolean) as number[]
   const configurability = clamp(dims.reduce((s, n) => s + Math.log2(n + 1), 0) / 9)
 
   return {
     technicality: {
-      key: 'technicality', label: 'Technicality', value: round(technicality),
-      why: `${specCount} spec values, ${detailRichness} rich data sets`,
+      key: 'technicality', label: 'Technicité', value: round(technicality),
+      why: `${specCount} caractéristiques, ${detailRichness} tableaux détaillés`,
     },
     investment: {
-      key: 'investment', label: 'Investment', value: round(investment),
-      why: `€${p.price.amount.toLocaleString('en-GB')} on a log scale`,
+      key: 'investment', label: 'Investissement', value: round(investment),
+      why: `${p.price.amount.toLocaleString('fr-FR')} €, sur une échelle logarithmique`,
     },
     performance: {
       key: 'performance', label: 'Performance', value: round(performance),
-      why: `${p.audience.level} level, ${p.usage.intensity} use`,
+      why: `niveau ${LEVEL_FR[p.audience.level]}, usage ${INTENSITY_FR[p.usage.intensity]}`,
     },
     comfort: {
-      key: 'comfort', label: 'Comfort', value: round(comfort),
-      why: `${kinds.filter((k) => k === 'comfort').length}/${kinds.length} features about comfort`,
+      key: 'comfort', label: 'Confort', value: round(comfort),
+      why: `${kinds.filter((k) => k === 'comfort').length}/${kinds.length} points forts sur le confort`,
     },
     exposure: {
-      key: 'exposure', label: 'Exposure', value: round(exposure),
-      why: `used ${p.usage.environment === 'water' ? 'in water' : p.usage.environment === 'outdoor' ? 'outdoors' : 'on ' + p.usage.environment}`,
+      key: 'exposure', label: 'Plein air', value: round(exposure),
+      why: `usage : ${ENV_FR[p.usage.environment]}`,
     },
     configurability: {
-      key: 'configurability', label: 'Configurability', value: round(configurability),
-      why: `${dims.length} variant dimensions`,
+      key: 'configurability', label: 'Choix', value: round(configurability),
+      why: `${dims.length} types d'options`,
     },
   }
 }

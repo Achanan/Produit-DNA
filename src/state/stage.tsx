@@ -6,7 +6,6 @@ export interface Selection {
   colorId?: string
   sizeId?: string
   packId?: string
-  buildId?: string
   qty: number
 }
 

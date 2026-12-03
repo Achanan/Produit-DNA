@@ -15,23 +15,13 @@ interface Props {
   className?: string
 }
 
-export const VIEWBOX = '-820 -860 1880 1320'
+const VIEWBOX = '-820 -860 1880 1320'
 
-export function anchorFor(id: BikeComponent['id'], m: FrameModel) {
-  switch (id) {
-    case 'frame': return { x: (m.stJoin.x + m.ttFront.x) / 2, y: -(m.stJoin.y + m.ttFront.y) / 2 }
-    case 'fork': return { x: (m.htBot.x + m.front.x) / 2, y: -(m.htBot.y + m.front.y) / 2 }
-    case 'drivetrain': return { x: 0, y: 0 }
-    case 'brakes': return { x: m.rear.x, y: -m.rear.y }
-    case 'wheels': return { x: m.front.x, y: -m.front.y - m.R * 0.7 }
-    case 'cockpit': return { x: m.clamp.x + 40, y: -m.clamp.y }
-  }
-}
 
 export function BikeArt({ geo, wheelDiameter, tyreWidth, ghost, highlight, dims, drawIn, reduced, title, className }: Props) {
   const m = frameModel(geo, wheelDiameter, tyreWidth)
   const p = framePaths(m)
-  const t = reduced ? { duration: 0 } : { duration: 0.7, ease: [0.7, 0, 0.2, 1] as [number, number, number, number] }
+  const t = reduced ? { duration: 0 } : { duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }
   const dim = (id: BikeComponent['id']) => (highlight && highlight !== id ? 0.22 : 1)
   const hl = (id: BikeComponent['id']) => (highlight === id ? 'var(--dna-accent)' : 'var(--dna-ink)')
   const draw = drawIn && !reduced ? { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 1.4, ease: [0.65, 0, 0.35, 1] as [number, number, number, number] } } : {}
@@ -92,15 +82,15 @@ function Ghost({ m }: { m: FrameModel }) {
 function Dims({ geo, m, t }: { geo: BikeGeometryRow; m: FrameModel; t: object }) {
   const fs = 34
   return (
-    <g fontFamily="var(--dna-font-data)" fontSize={fs} fill="var(--dna-accent)" stroke="none">
+    <g fontFamily="var(--dna-font-data)" fontSize={fs} fill="var(--dna-accent)" stroke="var(--dna-bg)" strokeWidth={14} paintOrder="stroke" strokeLinejoin="round">
       <motion.line animate={{ x1: 0, y1: -geo.stack, x2: m.htTop.x, y2: -geo.stack }} transition={t} stroke="var(--dna-accent)" strokeWidth={4} strokeDasharray="12 8" />
       <motion.line animate={{ x1: m.htTop.x, y1: 0, x2: m.htTop.x, y2: -geo.stack }} transition={t} stroke="var(--dna-accent)" strokeWidth={4} strokeDasharray="12 8" />
       <line x1={-40} x2={40} y1={0} y2={0} stroke="var(--dna-accent)" strokeWidth={4} />
-      <motion.text animate={{ x: m.htTop.x / 2, y: -geo.stack - 18 }} transition={t} textAnchor="middle">REACH {geo.reach}</motion.text>
-      <motion.text animate={{ x: m.htTop.x + 22, y: -geo.stack / 2 }} transition={t}>STACK {geo.stack}</motion.text>
-      <motion.text animate={{ x: m.htBot.x + 50, y: -m.htBot.y + 10 }} transition={t} fill="var(--dna-muted)">{geo.headTubeAngle}°</motion.text>
-      <motion.text animate={{ x: m.stTop.x - 150, y: -m.stTop.y * 0.55 }} transition={t} fill="var(--dna-muted)">{geo.seatTubeAngle}°</motion.text>
-      <motion.text animate={{ x: (m.rear.x + m.front.x) / 2, y: 330 }} transition={t} textAnchor="middle" fill="var(--dna-muted)">WHEELBASE {geo.wheelbase}</motion.text>
+      <motion.text animate={{ x: m.htTop.x / 2, y: -geo.stack - 18 }} transition={t} textAnchor="middle">Reach {geo.reach}</motion.text>
+      <motion.text animate={{ x: m.htTop.x - 20, y: -geo.stack / 3 }} transition={t} textAnchor="end">Stack {geo.stack}</motion.text>
+      <motion.text animate={{ x: m.htBot.x + 60, y: -m.htBot.y - 30 }} transition={t} fill="var(--dna-muted)">{geo.headTubeAngle}°</motion.text>
+      <motion.text animate={{ x: m.stTop.x - 130, y: -m.stTop.y * 0.75 }} transition={t} fill="var(--dna-muted)">{geo.seatTubeAngle.toLocaleString('fr-FR')}°</motion.text>
+      <motion.text animate={{ x: (m.rear.x + m.front.x) / 2, y: 330 }} transition={t} textAnchor="middle" fill="var(--dna-muted)">Empattement {geo.wheelbase}</motion.text>
     </g>
   )
 }

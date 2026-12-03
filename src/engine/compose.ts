@@ -35,17 +35,17 @@ export function compose(product: Product): Composition {
     (product.presentation?.archetype as Archetype['id'] | undefined) ?? profile?.archetype ?? decision.id
   const archetype = ARCHETYPES[archetypeId]
 
-  trace.push({ step: 'Sequenced', detail: `6 traits derived from ${product.specs.length} spec groups, variants, usage and price` })
+  trace.push({ step: 'Lecture', detail: `6 traits calculés avec la fiche, les options, l'usage et le prix` })
   trace.push({
-    step: 'Archetype',
+    step: 'Style',
     detail: archetype.id === decision.id
       ? `${archetype.label} — ${decision.rule}`
-      : `${archetype.label} — set by ${product.presentation?.archetype ? 'product data' : 'category profile'} (DNA alone suggests ${ARCHETYPES[decision.id].label}: ${decision.rule})`,
+      : `${archetype.label} — choisi par ${product.presentation?.archetype ? 'les données' : 'le profil de catégorie'} (l'ADN seul propose ${ARCHETYPES[decision.id].label}: ${decision.rule})`,
   })
   trace.push(
     profile
-      ? { step: 'Profile', detail: `"${profile.label}" profile refines ${archetype.label.toLowerCase()} with category modules` }
-      : { step: 'Profile', detail: `No profile for "${product.category}" — composed from DNA alone` },
+      ? { step: 'Profil', detail: `Le profil « ${profile.label} » ajoute ses modules` }
+      : { step: 'Profil', detail: `Pas de profil : page créée avec l'ADN seul` },
   )
 
   const theme: Theme = { ...archetype.theme, ...profile?.theme }
@@ -65,14 +65,16 @@ export function compose(product: Product): Composition {
     modules.sort((a, b) => {
       if (a === 'hero') return -1
       if (b === 'hero') return 1
+      if (a === 'personal-brief') return -1
+      if (b === 'personal-brief') return 1
       const ea = emphasis.findIndex((e) => a.includes(e))
       const eb = emphasis.findIndex((e) => b.includes(e))
       return (ea === -1 ? 99 : ea) - (eb === -1 ? 99 : eb)
     })
   }
   trace.push({
-    step: 'Composed',
-    detail: `${modules.length} modules${dropped.length ? `, ${dropped.length} skipped for missing data (${dropped.join(', ')})` : ''}${emphasis.length ? `, emphasis on ${emphasis.join(' & ')}` : ''}`,
+    step: 'Composition',
+    detail: `${modules.length} modules${dropped.length ? `, ${dropped.length} retirés faute de données (${dropped.join(', ')})` : ''}${emphasis.length ? `, priorité : ${emphasis.map((e) => (e === 'geometry' ? 'géométrie' : e === 'components' ? 'composants' : e)).join(' et ')}` : ''}`,
   })
 
   return {
@@ -84,7 +86,7 @@ export function compose(product: Product): Composition {
     theme,
     motion,
     modules,
-    kicker: profile?.kicker ?? `${archetype.label} by DNA`,
+    kicker: profile?.kicker ?? `${archetype.label} par ADN`,
     trace,
   }
 }

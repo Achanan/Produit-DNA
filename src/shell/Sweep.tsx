@@ -24,21 +24,20 @@ export function Sweep({ to, from, phase, onDone }: { to: Composition; from: Comp
     >
       <div className="mx-auto flex h-full max-w-7xl flex-col justify-center px-5 md:px-10">
         <motion.p className="font-mono text-xs opacity-80" initial={{ opacity: 0 }} animate={{ opacity: 0.8 }} transition={{ delay: 0.2 }}>
-          Sequencing product DNA: {from.archetype.label} to {to.archetype.label}
+          De {from.product.name} à {to.product.name}
         </motion.p>
         <motion.p
           className="mt-4 text-5xl md:text-8xl"
           style={{ fontFamily: to.theme.fontDisplay, fontWeight: to.theme.displayWeight, fontStyle: to.theme.displayStyle, textTransform: to.theme.displayCase, letterSpacing: to.theme.displayTracking, fontStretch: to.theme.displayStretch, lineHeight: 0.95 }}
-          initial={{ x: 60, opacity: 0 }}
+          initial={{ x: 0, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ delay: 0.18, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
-          {to.archetype.label}
+          {to.product.name}
         </motion.p>
         <motion.div className="mt-6 h-10 w-full max-w-md origin-left md:h-14" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.22, duration: 0.55, ease }}>
           <Fingerprint dna={to.dna} className="h-full w-full" />
         </motion.div>
-        <p className="mt-4 max-w-md text-sm opacity-80">{to.product.name}</p>
       </div>
     </motion.div>
   )

@@ -1,12 +1,11 @@
 import { lazy, type ComponentType } from 'react'
-import { Benefits, Compare, Features, Reviews, Specs, Usage } from './generic'
+import { Benefits, Features, Specs, Usage } from './generic'
+import { Accessories, BikeService, OfficialSheet, PersonalBrief, SecondLife, SmartReviews, SockResistance } from './smart'
 
 /* Category modules are code-split: a sock page never downloads bike geometry code. */
 const load = {
   bike: () => import('../categories/bike/modules'),
   socks: () => import('../categories/socks/modules'),
-  shoe: () => import('../categories/shoe/modules'),
-  tent: () => import('../categories/tent/modules'),
 }
 type Loader = keyof typeof load
 const pick = <L extends Loader>(l: L, name: keyof Awaited<ReturnType<(typeof load)[L]>>) =>
@@ -17,20 +16,19 @@ export const MODULES: Record<string, ComponentType> = {
   features: Features,
   benefits: Benefits,
   usage: Usage,
-  reviews: Reviews,
-  compare: Compare,
-  'bike-builds': Compare,
+  reviews: SmartReviews,
+  'personal-brief': PersonalBrief,
+  'official-sheet': OfficialSheet,
+  accessories: Accessories,
+  'second-life': SecondLife,
+  'bike-service': BikeService,
+  'sock-resistance': SockResistance,
   'bike-geometry': pick('bike', 'BikeGeometry'),
   'bike-components': pick('bike', 'BikeComponents'),
   'bike-terrain': pick('bike', 'BikeTerrain'),
   'sock-comfort-map': pick('socks', 'SockComfortMap'),
   'sock-size-finder': pick('socks', 'SockSizeFinder'),
   'sock-materials': pick('socks', 'SockMaterials'),
-  'shoe-ride': pick('shoe', 'ShoeRide'),
-  'shoe-terrain': pick('shoe', 'ShoeTerrain'),
-  'tent-planner': pick('tent', 'TentPlanner'),
-  'tent-weather': pick('tent', 'TentWeather'),
-  'tent-pitch': pick('tent', 'TentPitch'),
 }
 
 /** Warm the category chunks once the page is idle so switching never waits on the network. */

@@ -20,7 +20,7 @@ export function Fingerprint({ dna, className = '', color = 'currentColor', label
   })
   const W = x
   return (
-    <svg viewBox={`0 0 ${W} 20`} preserveAspectRatio="none" className={className} role="img" aria-label={label ?? 'Product DNA fingerprint: ' + TRAIT_ORDER.map((k) => `${dna[k].label} ${Math.round(dna[k].value * 100)}%`).join(', ')}>
+    <svg viewBox={`0 0 ${W} 20`} preserveAspectRatio="none" className={className} role="img" aria-label={label ?? 'Empreinte ADN du produit : ' + TRAIT_ORDER.map((k) => `${dna[k].label} ${Math.round(dna[k].value * 100)}%`).join(', ')}>
       {stripes.map((s, i) => (
         <rect key={i} x={s.x} y={0} width={s.w} height={20} fill={color} />
       ))}

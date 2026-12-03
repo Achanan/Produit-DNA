@@ -34,8 +34,6 @@ export const FONTS = {
   bricolage: "'Bricolage Grotesque Variable', 'Inter Variable', sans-serif",
   barlow: "'Barlow Condensed', 'Inter Variable', sans-serif",
   mono: "'JetBrains Mono Variable', ui-monospace, monospace",
-  archivo: "'Archivo Variable', 'Inter Variable', sans-serif",
-  fraunces: "'Fraunces Variable', Georgia, serif",
 }
 
 export function themeToVars(t: Theme): Record<string, string> {

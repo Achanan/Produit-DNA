@@ -8,9 +8,9 @@ export function Swatches({ colors, value, onChange, size = 'md', name }: { color
   return (
     <fieldset>
       <legend className="mb-3 text-sm text-dna-muted">
-        Colour <span className="font-semibold text-dna-ink">{current?.name}</span>
+        Couleur <span className="font-medium text-dna-ink">{current?.name}</span>
       </legend>
-      <div className="flex flex-wrap gap-3" role="radiogroup" aria-label={`${name} colour`}>
+      <div className="flex flex-wrap gap-3" role="radiogroup" aria-label={`${name} couleur`}>
         {colors.map((c) => {
           const on = c.id === value
           return (
@@ -22,10 +22,10 @@ export function Swatches({ colors, value, onChange, size = 'md', name }: { color
               aria-label={c.name}
               onClick={() => onChange(c.id)}
               className={`relative ${dim} rounded-full border border-dna-line transition-colors duration-150 hover:border-dna-ink`}
-              style={{ background: c.hex2 ? `linear-gradient(135deg, ${c.hex} 0 60%, ${c.hex2} 60% 100%)` : c.hex }}
+              style={{ background: c.hex }}
             >
               {on && (
-                <motion.span layoutId={`swatch-ring-${name}`} className="absolute -inset-1.5 rounded-full border-2 border-dna-ink" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
+                <motion.span layoutId={`swatch-ring-${name}`} className="absolute -inset-1.5 rounded-full border-2 border-dna-ink" transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }} />
               )}
             </button>
           )
@@ -35,13 +35,13 @@ export function Swatches({ colors, value, onChange, size = 'md', name }: { color
   )
 }
 
-export function SizeGrid({ sizes, value, onChange, label = 'Size', data, invalid, name }: { sizes: SizeVariant[]; value?: string; onChange: (id: string) => void; label?: string; data?: boolean; invalid?: boolean; name: string }) {
+export function SizeGrid({ sizes, value, onChange, label = 'Taille', data, invalid, name }: { sizes: SizeVariant[]; value?: string; onChange: (id: string) => void; label?: string; data?: boolean; invalid?: boolean; name: string }) {
   return (
     <fieldset>
-      <legend className={`mb-3 text-sm ${invalid ? 'font-semibold text-[#B42318]' : 'text-dna-muted'}`}>
-        {invalid ? `Choose a ${label.toLowerCase()} to continue` : label}
+      <legend className={`mb-3 text-sm ${invalid ? 'font-medium text-[#B42318]' : 'text-dna-muted'}`}>
+        {invalid ? `Choisissez une ${label.toLowerCase()} pour continuer` : label}
       </legend>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(3.6rem,1fr))] gap-2" role="radiogroup" aria-label={`${name} ${label}`}>
+      <div className={`grid ${sizes.some((s) => s.hint) ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-3'} gap-2`} role="radiogroup" aria-label={`${name} ${label}`}>
         {sizes.map((s) => {
           const on = s.id === value
           const out = s.inStock === false
@@ -58,8 +58,8 @@ export function SizeGrid({ sizes, value, onChange, label = 'Size', data, invalid
               }`}
             >
               <span className="block leading-tight">{s.label}</span>
-              {s.hint && <span className={`block text-xs leading-tight ${on ? 'opacity-80' : 'text-dna-muted'}`}>{s.hint}</span>}
-              {out && <span className="sr-only"> (out of stock)</span>}
+              {s.hint && <span className={`block whitespace-nowrap text-xs leading-tight ${on ? 'opacity-80' : 'text-dna-muted'}`}>{s.hint}</span>}
+              {out && <span className="sr-only"> (épuisé)</span>}
             </button>
           )
         })}
@@ -84,8 +84,8 @@ export function Stars({ value, count }: { value: number; count: number }) {
           </svg>
         ))}
       </span>
-      <span className="font-semibold">{value.toFixed(1)}</span>
-      <span className="text-dna-muted">({count.toLocaleString('en-GB')} reviews · sample)</span>
+      <span className="font-medium">{value.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}</span>
+      <span className="text-dna-muted">({count.toLocaleString('fr-FR')} avis)</span>
     </p>
   )
 }
@@ -93,7 +93,7 @@ export function Stars({ value, count }: { value: number; count: number }) {
 export function CheckItem({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-dna-accent text-dna-accent-ink">
+      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-dna-line text-dna-accent">
         <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
       </span>
       <span>{children}</span>
