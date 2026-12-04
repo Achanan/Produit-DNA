@@ -2,6 +2,8 @@ import { Minus, Plus, ShoppingBag, Truck, RotateCcw } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { forwardRef, useEffect, useState } from 'react'
 import { money } from '../lib/format'
+import { noGeometry } from '../lib/sizing'
+import { radio } from '../lib/arrows'
 import { missing, toLine, unitPrice } from '../lib/purchase'
 import { useCart } from '../state/cart'
 import { useStage } from '../state/stage'
@@ -18,6 +20,7 @@ export const BuyPanel = forwardRef<HTMLDivElement>(function BuyPanel(_, ref) {
   const [invalid, setInvalid] = useState(false)
   const eng = c.archetype.id === 'engineered'
   const price = unitPrice(p, sel)
+  const noFrame = p.details?.kind === 'bike' && !!sel.sizeId && !p.details.geometry.some((g) => g.size === sel.sizeId)
   const pack = p.variants.packs?.find((x) => x.id === sel.packId)
 
   useEffect(() => {
@@ -65,7 +68,7 @@ export const BuyPanel = forwardRef<HTMLDivElement>(function BuyPanel(_, ref) {
                 const base = p.variants.packs![0].price / p.variants.packs![0].qty
                 const save = Math.round((1 - per / base) * 100)
                 return (
-                  <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => setSel({ packId: x.id })}
+                  <button key={x.id} {...radio(p.variants.packs!.map((k) => k.id), sel.packId, x.id)} onClick={() => setSel({ packId: x.id })}
                     className={`relative min-h-16 rounded-dna-sm border px-2 py-3 text-center transition-colors duration-200 ${on ? 'border-dna-ink bg-dna-ink text-dna-bg' : 'border-dna-line hover:border-dna-ink'}`}>
                     <span className="block text-lg font-medium leading-none">{x.qty} paires</span>
                     <span className={`mt-1 block text-xs ${on ? 'opacity-80' : 'text-dna-muted'}`}>{save > 0 ? `−${save} %` : money(x.price)}</span>
@@ -81,6 +84,9 @@ export const BuyPanel = forwardRef<HTMLDivElement>(function BuyPanel(_, ref) {
             label={eng ? 'Taille de cadre' : 'Taille'}
             onChange={(id) => { setSel({ sizeId: id }); setInvalid(false) }} />
         )}
+        <div role="status" className={noFrame ? '-mt-3 text-sm' : 'sr-only'}>
+          {noFrame && <p>{noGeometry(sel.sizeId!)} Vous pouvez quand même la choisir pour l'achat de démonstration.</p>}
+        </div>
 
         <div className="flex flex-wrap gap-3">
           <div className="flex items-center rounded-dna-sm border border-dna-line" role="group" aria-label="Quantité">

@@ -1,44 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { cartStore, type CartLine } from './cartStore'
 
-export interface CartLine {
-  key: string
-  productId: string
-  name: string
-  variantLabel: string
-  unitPrice: number
-  qty: number
-  photo?: string
-}
-
-type Action =
-  | { type: 'add'; line: CartLine }
-  | { type: 'qty'; key: string; qty: number }
-  | { type: 'remove'; key: string }
-  | { type: 'clear' }
-
-function reducer(state: CartLine[], a: Action): CartLine[] {
-  switch (a.type) {
-    case 'add': {
-      const hit = state.find((l) => l.key === a.line.key)
-      return hit ? state.map((l) => (l.key === a.line.key ? { ...l, qty: Math.min(l.qty + a.line.qty, 99) } : l)) : [...state, a.line]
-    }
-    case 'qty':
-      return a.qty <= 0 ? state.filter((l) => l.key !== a.key) : state.map((l) => (l.key === a.key ? { ...l, qty: Math.min(a.qty, 99) } : l))
-    case 'remove':
-      return state.filter((l) => l.key !== a.key)
-    case 'clear':
-      return []
-  }
-}
-
-const KEY = 'product-dna-cart-v2'
-function load(): CartLine[] {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '[]')
-  } catch {
-    return []
-  }
-}
+export type { CartLine }
 
 interface CartCtx {
   lines: CartLine[]
@@ -47,21 +10,19 @@ interface CartCtx {
   open: boolean
   setOpen: (o: boolean) => void
   add: (l: CartLine) => void
-  setQty: (key: string, qty: number) => void
+  step: (key: string, by: number) => void
   remove: (key: string) => void
-  clear: () => void
+  /** false when the cart changed and nothing was ordered */
+  place: (agreed: CartLine[], onOk: () => void) => Promise<boolean>
   lastAdded: CartLine | null
 }
 
 const Ctx = createContext<CartCtx | null>(null)
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [lines, dispatch] = useReducer(reducer, undefined, load)
+  const lines = useSyncExternalStore(cartStore.subscribe, cartStore.get)
   const [open, setOpen] = useState(false)
   const [lastAdded, setLastAdded] = useState<CartLine | null>(null)
-  useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(lines)) } catch { /* storage unavailable: cart lives in memory */ }
-  }, [lines])
   useEffect(() => {
     if (!lastAdded) return
     const t = setTimeout(() => setLastAdded(null), 3200)
@@ -69,7 +30,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [lastAdded])
 
   const add = useCallback((line: CartLine) => {
-    dispatch({ type: 'add', line })
+    void cartStore.add(line)
     setLastAdded(line)
   }, [])
   const value = useMemo<CartCtx>(
@@ -80,9 +41,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       open,
       setOpen,
       add,
-      setQty: (key, qty) => dispatch({ type: 'qty', key, qty }),
-      remove: (key) => dispatch({ type: 'remove', key }),
-      clear: () => dispatch({ type: 'clear' }),
+      step: (key, by) => void cartStore.step(key, by),
+      remove: (key) => void cartStore.remove(key),
+      place: cartStore.place,
       lastAdded,
     }),
     [lines, open, add, lastAdded],

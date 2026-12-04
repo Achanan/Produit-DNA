@@ -18,7 +18,9 @@ export interface Official {
   texts: { title: string; body: string }[]
   sports: string[]
   benefits: { label: string; value: string }[]
-  guarantee: string; labTests: string; maintenance: string; manual: string | null; co2: number | null; sparePartsUrl: string
+  guarantee: string; labTests: string; maintenance: string; manual: string | null; co2: number | null
+  /** page of each colour, null when the file gives none */
+  spareParts: Record<string, string | null>
 }
 const official = rawOfficial as unknown as Record<string, Official>
 export const officialOf = (id: string): Official | undefined => official[id]

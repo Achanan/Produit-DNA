@@ -20,28 +20,81 @@ const TOPICS: { id: string; label: string; re: RegExp }[] = [
   { id: 'taille', label: 'Taille', re: /taille|petit|grand|pointure|reglage/ },
   { id: 'prix', label: 'Prix', re: /prix|lot|budget|pas cher|economi/ },
   { id: 'performance', label: 'Performance', re: /precis|puissant|frein|poids|montee|vitesse|match|intens|transmission/ },
-  { id: 'meteo', label: 'Pluie et vent', re: /pluie|vent\b|orage|etanche|averse|goutte/ },
-  { id: 'sommeil', label: 'Sommeil', re: /\bnoir\b|sommeil|dorm|dort|sieste|obscur/ },
-  { id: 'montage', label: 'Montage', re: /\bmonter\b|montage|pliage|plier|installer/ },
   { id: 'voyage', label: 'Voyage et terrain', re: /voyage|sacoche|chemin|boue|bikepacking|bivouac|trek|sous-bois/ },
 ]
 export const topicLabel = (id: string) => TOPICS.find((t) => t.id === id)?.label ?? id
 export const topicsOf = (text: string) => TOPICS.filter((t) => t.re.test(norm(text))).map((t) => t.id)
+
+/** Words that name a problem or a limit: refusing them shows interest in the topic. */
+const PROBLEMS: Record<string, RegExp> = {
+  confort: /frottement|ampoule|irrit|chaud/, solidite: /usure/, taille: /petit|grand/, prix: /budget|cher/, performance: /poids/,
+}
+
+/**
+ * Splits a visitor's request (already normalised) into what is wanted and what is refused.
+ * Only for requests: the words of a review are always read as they are.
+ */
+function splitNegation(t: string): { wanted: string; refused: string } {
+  const wanted: string[] = []
+  const refused: string[] = []
+  const clauses = t.replace(/’/g, "'")
+    // Sayings with « pas » that refuse nothing.
+    .replace(/\bpas (?:trop |tres |si )?cher(e?s?)\b/g, 'pas_cher')
+    .replace(/\bpas (seulement|uniquement|juste|que|mal)\b/g, '$1')
+    .replace(/\bsans (souci|probleme|hesiter)\b/g, '')
+    // A new clause starts at punctuation, at « mais », or at a new subject.
+    .split(/[.;:!?()\n]+|,|\b(?:mais|car|donc|parce que|puisque|par contre|en revanche|plutot(?! que\b))\b|\bet (?=(?:je|tu|il|elle|on|nous|vous)\b|j')|(?=\bje\b|\bj')/)
+  let before = false
+  for (const raw of clauses) {
+    const c = raw.trim()
+    if (!c) continue
+    // « …, ni sacoches » goes on refusing; so does « …, de voyage » after a refusal.
+    if (/^(?:et |ou )?ni\b/.test(c) || (before && /^(?:et |ou )?(?:de |d')/.test(c))) { refused.push(c); before = true; continue }
+    before = false
+    const ne = c.match(/\b(?:ne\b|n').*?\b(?:pas(?!_)|jamais|plus|aucune?|guere|rien|ni)\b/)
+    // « je n'ai jamais fait de vélo » speaks of experience, not of a refusal.
+    if (ne && !/\bn'ai (?:encore )?jamais\b/.test(ne[0])) {
+      const start = c.slice(0, ne.index)
+      // « le bikepacking ne m'intéresse pas » refuses its subject; « je ne veux pas… » has only a pronoun there.
+      const subject = !/(?:^|\b)(?:je|j'|tu|il|elle|on|nous|vous|ca|ce|qui)\s*$/.test(start) && start.trim() !== ''
+      wanted.push(subject ? '' : start)
+      refused.push(subject ? c : c.slice(ne.index))
+      before = true
+      continue
+    }
+    const bare = ne ? null : c.match(/\b(?:pas(?!_)|sans|aucune?|ni|au lieu d[eu]?|plutot que|jamais de)\b/)
+    if (bare) {
+      const from = bare.index!
+      // Without « ne », the refusal is short: « sans sacoches pour la route » still wants the road.
+      const stop = c.slice(from).search(/\b(?:pour|avec)\b/)
+      wanted.push(c.slice(0, from), stop < 0 ? '' : c.slice(from + stop))
+      refused.push(stop < 0 ? c.slice(from) : c.slice(from, from + stop))
+      before = stop < 0
+      continue
+    }
+    wanted.push(c)
+  }
+  const text = (x: string[]) => x.filter(Boolean).join(' . ').replace(/pas_cher/g, 'pas cher')
+  return { wanted: text(wanted), refused: text(refused) }
+}
 
 export interface Need { level?: Level; heightCm?: number; shoe?: number; topics: string[]; scenarios: string[] }
 
 /** Reads a sentence such as « je débute, je mesure 1m78, je veux partir en voyage ». */
 export function readNeed(text: string, p: Product): Need {
   const t = norm(text)
-  const level: Level | undefined = /debut|premier(e|es|s)? (fois|sortie|velo)|jamais|novice/.test(t) ? 'debutant'
-    : /expert|competition|course|technique/.test(t) ? 'expert' : /regulier|souvent|chaque semaine/.test(t) ? 'regulier' : undefined
+  const { wanted, refused } = splitNegation(t)
+  const level: Level | undefined = /debut|premier(e|es|s)? (fois|sortie|velo)|novice/.test(wanted) || /jamais (fait|essaye|pratique|roule|joue|eu)/.test(t) ? 'debutant'
+    : /expert|competition|course|technique/.test(wanted) ? 'expert' : /regulier|souvent|chaque semaine/.test(wanted) ? 'regulier' : undefined
   const m = t.match(/\b([12])\s*m\s*(\d{2})\b/) ?? t.match(/\b([12])[.,](\d{2})\s*m\b/)
   const cm = t.match(/\b(1[4-9]\d|20\d)\s*cm\b/)
   const heightCm = m ? +m[1] * 100 + +m[2] : cm ? +cm[1] : undefined
   const sh = t.match(/(?:pointure|chausse(?: du)?)\s*:?\s*(\d{2})\b/)
   const words = (s: string) => norm(s).split(/[^a-z]+/).filter((w) => w.length > 4)
-  const scenarios = p.usage.scenarios.filter((s) => words(s).some((w) => t.includes(w)))
-  return { level, heightCm, shoe: sh ? +sh[1] : undefined, topics: topicsOf(text), scenarios }
+  const scenarios = p.usage.scenarios.filter((s) => words(s).some((w) => wanted.includes(w)))
+  // « sans ampoule » refuses the problem, so the topic still matters. « sans sacoches » refuses the topic itself.
+  const topics = TOPICS.filter((x) => x.re.test(wanted) || (x.re.test(refused) && PROBLEMS[x.id]?.test(refused))).map((x) => x.id)
+  return { level, heightCm, shoe: sh ? +sh[1] : undefined, topics, scenarios }
 }
 
 /** Size deduced from the need, from the product's own tables. Null when the data does not cover it. */
@@ -91,10 +144,6 @@ const GLOSSARY: { re: RegExp; term: string; plain: string }[] = [
   { re: /hydraulique/i, term: 'Freins hydrauliques', plain: 'Ils freinent fort sans devoir serrer beaucoup le levier.' },
   { re: /tubeless/i, term: 'Tubeless ready', plain: 'On peut enlever la chambre à air pour limiter les crevaisons.' },
   { re: /6061/, term: 'Aluminium 6061', plain: 'Un métal léger et solide, courant sur les vélos.' },
-  { re: /Schmerber/, term: 'Schmerber', plain: "La pression d'eau que le tissu supporte. Plus le chiffre est grand, mieux il résiste à la pluie." },
-  { re: /Fresh & Black/, term: 'Fresh & Black', plain: 'Un tissu qui renvoie le soleil : il fait noir et moins chaud dedans.' },
-  { re: /Largeur maximale/, term: 'Largeur par couchage', plain: 'Votre matelas doit faire 70 cm de large au plus.' },
-  { re: /8,?\.?2/, term: '8,2 kg', plain: "C'est lourd : prévoyez une voiture plutôt qu'un sac à dos." },
   { re: /Bouclette/, term: 'Bouclette', plain: 'Un tissu plus épais, plus confortable sous le pied.' },
   { re: /Élasthanne/, term: 'Élasthanne', plain: 'La fibre élastique qui aide la chaussette à tenir.' },
 ]
@@ -134,13 +183,13 @@ function computed(p: Product, items: { label: string; value: string | number }[]
 }
 
 const FIRST: Record<Level, string[]> = {
-  debutant: ['size', 'comfort', 'setup', 'benefits', 'service'],
+  debutant: ['size', 'comfort', 'benefits', 'service'],
   regulier: [],
-  expert: ['geometry', 'components', 'gears', 'specs', 'materials', 'resistance', 'weather'],
+  expert: ['geometry', 'components', 'gears', 'specs', 'materials', 'resistance'],
 }
 const HIDDEN_FOR_BEGINNER = ['specs']
 /** Calm mode keeps only what is needed to choose, buy and look after the product. */
-const CALM_KEEP = ['personal-brief', 'sock-size-finder', 'bike-geometry', 'benefits', 'bike-service', 'tent-setup', 'second-life']
+const CALM_KEEP = ['personal-brief', 'sock-size-finder', 'bike-geometry', 'benefits', 'bike-service', 'second-life']
 
 export function arrange(modules: string[], level: Level, calm: boolean): string[] {
   let list = modules.filter((m) => m !== 'hero')

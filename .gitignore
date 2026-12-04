@@ -42,3 +42,7 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Cloudflare
+.wrangler/
+.dev.vars*

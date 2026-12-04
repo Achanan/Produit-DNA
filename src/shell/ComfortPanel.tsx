@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Accessibility, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import type { Product } from '../data/types'
+import { radio } from '../lib/arrows'
 import { brief } from '../engine/personalize'
 import { money } from '../lib/format'
 import { usePrefs, type Prefs } from '../state/prefs'
 
+const SCALES: Prefs['scale'][] = [100, 115, 130]
 const btn = 'flex min-h-11 items-center gap-2 rounded-dna-sm border border-dna-line px-3 text-sm hover:border-dna-ink'
 
 /** Level 3: calm reading, text size, spacing, contrast and spoken summary. Always in reach above the product. */
@@ -24,7 +26,7 @@ export function ComfortPanel({ product }: { product: Product }) {
         <div className="mx-auto flex max-w-7xl flex-wrap gap-2 px-3 pb-3 md:px-10">
           {toggles.map((t) => <button key={t.k} type="button" aria-pressed={prefs[t.k]} onClick={() => set({ [t.k]: !prefs[t.k] })} className={`${btn} ${prefs[t.k] ? 'bg-dna-ink text-dna-bg' : ''}`}>{t.label}</button>)}
           <div className="flex gap-2" role="radiogroup" aria-label="Taille du texte">
-            {([100, 115, 130] as Prefs['scale'][]).map((s) => <button key={s} type="button" role="radio" aria-checked={prefs.scale === s} onClick={() => set({ scale: s })} className={`${btn} ${prefs.scale === s ? 'bg-dna-ink text-dna-bg' : ''}`}>{s} %</button>)}
+            {SCALES.map((s) => <button key={s} {...radio(SCALES, prefs.scale, s)} onClick={() => set({ scale: s })} className={`${btn} ${prefs.scale === s ? 'bg-dna-ink text-dna-bg' : ''}`}>{s} %</button>)}
           </div>
         </div>
       </div>

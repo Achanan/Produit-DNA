@@ -8,7 +8,8 @@ import { specValue } from '../../lib/format'
 import { BikeArt } from './BikeArt'
 import { CutPhoto, Photo } from '../../modules/photos'
 import { officialPhotos } from '../../lib/photos'
-import { recommendSize } from './geometry'
+import { heightNotCovered, noGeometry, sizeForHeight } from '../../lib/sizing'
+import { radio } from '../../lib/arrows'
 
 /** Position of each part's photo in the official list. */
 const COMPONENT_PHOTO: Record<BikeComponent['id'], number> = { frame: 10, fork: 8, drivetrain: 6, brakes: 8, wheels: 11, cockpit: 7 }
@@ -34,25 +35,34 @@ export function BikeGeometry() {
   const { d, sel, setSel, reduced } = useBike()
   const [height, setHeight] = useState(176)
   const [ghostOn, setGhostOn] = useState(false)
-  const rec = recommendSize(d.geometry, height)
-  const current = d.geometry.find((g) => g.size === sel.sizeId) ?? rec
-  const idx = d.geometry.indexOf(current)
-  const ghostRow = ghostOn ? d.geometry[idx === d.geometry.length - 1 ? idx - 1 : idx + 1] : undefined
+  const rec = sizeForHeight(d.geometry, height)
+  // A chosen size without official figures shows nothing: never another size's frame.
+  const current = sel.sizeId ? d.geometry.find((g) => g.size === sel.sizeId) : rec
+  const idx = current ? d.geometry.indexOf(current) : -1
+  const other = current && d.geometry[idx === d.geometry.length - 1 ? idx - 1 : idx + 1]
+  const ghostRow = ghostOn ? other : undefined
+  const noFrame = sel.sizeId ? noGeometry(sel.sizeId) : 'Choisissez une taille pour voir ses cotes.'
 
   return (
     <Section id="geometry" title="Trouvez votre taille" intro="Les cotes viennent du tableau officiel de Decathlon. Le dessin change avec la taille.">
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-8">
           <div className="blueprint-grid rounded-dna border border-dna-line p-2 md:p-4">
-            <BikeArt geo={current} ghost={ghostRow} wheelDiameter={d.wheelDiameter} tyreWidth={d.tyreWidth} dims reduced={reduced}
-              title={`Cadre taille ${current.size} : stack ${current.stack} mm, reach ${current.reach} mm`} className="h-auto w-full" />
+            {current ? (
+              <BikeArt geo={current} ghost={ghostRow} wheelDiameter={d.wheelDiameter} tyreWidth={d.tyreWidth} dims reduced={reduced}
+                title={`Cadre taille ${current.size} : stack ${current.stack} mm, reach ${current.reach} mm`} className="h-auto w-full" />
+            ) : (
+              <div className="grid min-h-64 place-items-center p-6 text-center" role="status">
+                <p className="max-w-md text-lg">{noFrame}{sel.sizeId && ' Vous pouvez quand même choisir cette taille pour l’achat de démonstration.'}</p>
+              </div>
+            )}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <div className="flex rounded-dna-sm border border-dna-line p-1" role="radiogroup" aria-label="Taille de cadre">
               {d.geometry.map((g) => {
-                const on = g.size === current.size
+                const on = g.size === current?.size
                 return (
-                  <button key={g.size} type="button" role="radio" aria-checked={on} onClick={() => setSel({ sizeId: g.size })}
+                  <button key={g.size} {...radio(d.geometry.map((x) => x.size), current?.size, g.size)} onClick={() => setSel({ sizeId: g.size })}
                     className={`dna-data relative min-h-11 min-w-12 px-3 text-sm ${on ? 'text-dna-accent-ink' : 'text-dna-muted hover:text-dna-ink'}`}>
                     {on && <motion.span layoutId="geo-size" className="absolute inset-0 rounded-[min(var(--dna-radius),6px)] bg-dna-accent" transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }} />}
                     <span className="relative">{g.size}</span>
@@ -60,10 +70,10 @@ export function BikeGeometry() {
                 )
               })}
             </div>
-            <button type="button" aria-pressed={ghostOn} onClick={() => setGhostOn((v) => !v)}
+            {other && <button type="button" aria-pressed={ghostOn} onClick={() => setGhostOn((v) => !v)}
               className={`dna-data inline-flex min-h-11 items-center gap-2 rounded-dna-sm border px-3 text-sm ${ghostOn ? 'border-dna-accent text-dna-accent' : 'border-dna-line text-dna-muted hover:text-dna-ink'}`}>
-              {ghostRow ? `Comparé à : ${ghostRow.size}` : 'Comparer avec la taille suivante'}
-            </button>
+              Comparer avec la taille {other.size}
+            </button>}
           </div>
         </div>
         <div className="lg:col-span-4">
@@ -75,18 +85,25 @@ export function BikeGeometry() {
             <input id="rider-height" type="range" min={150} max={200} value={height} onChange={(e) => setHeight(+e.target.value)}
               className="mt-4 w-full accent-[var(--dna-accent)]" aria-valuetext={`${height} centimètres`} />
             <p className="mt-4 text-sm text-dna-muted" aria-live="polite">
-              Conseillée : <strong className="dna-data text-dna-ink">{rec.size}</strong> ({rec.riderMin}–{rec.riderMax} cm)
+              {rec ? <>Conseillée : <strong className="dna-data text-dna-ink">{rec.size}</strong> ({rec.riderMin}–{rec.riderMax} cm)</> : heightNotCovered(d.geometry, height)}
             </p>
-            {rec.size !== sel.sizeId && (
+            {rec && rec.size !== sel.sizeId && (
               <button type="button" onClick={() => setSel({ sizeId: rec.size })}
                 className="dna-data mt-4 min-h-11 w-full rounded-dna-sm bg-dna-accent px-4 text-sm text-dna-accent-ink">
                 Choisir la taille {rec.size}
               </button>
             )}
-            {rec.size === sel.sizeId && <p className="dna-data mt-4 flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-dna-accent" strokeWidth={1.5} aria-hidden />Taille {rec.size} choisie</p>}
+            {rec && rec.size === sel.sizeId && <p className="dna-data mt-4 flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-dna-accent" strokeWidth={1.5} aria-hidden />Taille {rec.size} choisie</p>}
           </div>
-          <table className="dna-data mt-6 w-full text-sm">
-            <caption className="sr-only">Cotes de la taille {current.size}</caption>
+          {current && <table className="dna-data mt-6 w-full text-sm">
+            <caption className="sr-only">{ghostRow ? `Cotes de la taille ${current.size} comparées à la taille ${ghostRow.size}` : `Cotes de la taille ${current.size}`}</caption>
+            <thead>
+              <tr className="border-b border-dna-line">
+                <th scope="col" className="py-2 text-left font-normal text-dna-muted">Cote</th>
+                <th scope="col" className="py-2 text-right font-medium">Taille {current.size}</th>
+                {ghostRow && <th scope="col" className="py-2 pl-3 text-right font-medium text-dna-accent">Taille {ghostRow.size}</th>}
+              </tr>
+            </thead>
             <tbody>
               {ROWS.map((r) => (
                 <tr key={r.key} className="border-b border-dna-line">
@@ -100,11 +117,11 @@ export function BikeGeometry() {
                     </AnimatePresence>
                     <span className="ml-1 text-dna-muted">{r.unit}</span>
                   </td>
-                  {ghostRow && <td className="py-2 pl-3 text-right text-dna-accent">{ghostRow[r.key]}</td>}
+                  {ghostRow && <td className="py-2 pl-3 text-right text-dna-accent">{ghostRow[r.key].toLocaleString('fr-FR')}<span className="ml-1">{r.unit}</span></td>}
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table>}
         </div>
       </div>
     </Section>
@@ -184,7 +201,7 @@ export function BikeTerrain() {
         <h2 id="terrain-title" className="dna-display text-4xl md:text-6xl">Sur le terrain</h2>
         <div className="mt-6 flex flex-wrap gap-2" role="radiogroup" aria-label="Type de terrain">
           {d.terrain.map((x) => (
-            <button key={x.label} type="button" role="radio" aria-checked={x.label === label} onClick={() => setLabel(x.label)}
+            <button key={x.label} {...radio(d.terrain.map((t) => t.label), label, x.label)} onClick={() => setLabel(x.label)}
               className={`min-h-11 rounded-full border px-4 text-sm ${x.label === label ? 'border-white bg-white text-[#14171C]' : 'border-white/60 hover:border-white'}`}>{x.label}</button>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { radio } from '../lib/arrows'
 import type { ColorVariant, SizeVariant } from '../data/types'
 
 export function Swatches({ colors, value, onChange, size = 'md', name }: { colors: ColorVariant[]; value?: string; onChange: (id: string) => void; size?: 'md' | 'lg'; name: string }) {
@@ -16,9 +17,7 @@ export function Swatches({ colors, value, onChange, size = 'md', name }: { color
           return (
             <button
               key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
+              {...radio(colors.map((x) => x.id), value, c.id)}
               aria-label={c.name}
               onClick={() => onChange(c.id)}
               className={`relative ${dim} rounded-full border border-dna-line transition-colors duration-150 hover:border-dna-ink`}
@@ -36,6 +35,7 @@ export function Swatches({ colors, value, onChange, size = 'md', name }: { color
 }
 
 export function SizeGrid({ sizes, value, onChange, label = 'Taille', data, invalid, name }: { sizes: SizeVariant[]; value?: string; onChange: (id: string) => void; label?: string; data?: boolean; invalid?: boolean; name: string }) {
+  const enabled = sizes.filter((s) => s.inStock !== false).map((s) => s.id)
   return (
     <fieldset>
       <legend className={`mb-3 text-sm ${invalid ? 'font-medium text-danger' : 'text-dna-muted'}`}>
@@ -48,9 +48,7 @@ export function SizeGrid({ sizes, value, onChange, label = 'Taille', data, inval
           return (
             <button
               key={s.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
+              {...radio(enabled, value, s.id)}
               disabled={out}
               onClick={() => onChange(s.id)}
               className={`relative min-h-12 rounded-dna-sm border px-2 py-2 text-sm transition-colors duration-200 ${data ? 'dna-data' : 'font-medium'} ${

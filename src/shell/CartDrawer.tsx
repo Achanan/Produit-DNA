@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Minus, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useCart, type CartLine } from '../state/cart'
 import { Checkout, Ticket, type Order } from './Checkout'
 import { ConfirmRemove } from './ConfirmRemove'
@@ -61,10 +62,13 @@ export function CartDrawer() {
             {order ? (
               <Ticket order={order} onClose={() => cart.setOpen(false)} />
             ) : paying && cart.lines.length > 0 ? (
-              <Checkout lines={cart.lines} total={cart.subtotal} onBack={() => setPaying(false)} onDone={(o) => { setOrder(o); setPaying(false); cart.clear() }} />
+              <Checkout lines={cart.lines} total={cart.subtotal} onBack={() => setPaying(false)}
+                // At once: the ticket must be there before the cart empties.
+                onDone={(o) => flushSync(() => { setOrder(o); setPaying(false) })} />
             ) : cart.lines.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
                 <p className="text-lg font-medium">Votre panier est vide</p>
+                {paying && <p role="status" className="text-shell-muted">Il a été vidé dans un autre onglet. Aucune commande n'a été passée ici.</p>}
                 <p className="text-shell-muted">Ajoutez un article depuis sa page.</p>
               </div>
             ) : (
@@ -78,9 +82,9 @@ export function CartDrawer() {
                         {l.variantLabel && <p className="text-sm text-shell-muted">{l.variantLabel}</p>}
                         <div className="mt-2 flex items-center justify-between">
                           <div className="flex items-center rounded-lg border border-shell-line" role="group" aria-label={`Quantité : ${l.name}`}>
-                            <button type="button" className="grid h-11 w-10 place-items-center" aria-label="Diminuer" onClick={() => (l.qty > 1 ? cart.setQty(l.key, l.qty - 1) : setAsked(l))}><Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden /></button>
+                            <button type="button" className="grid h-11 w-10 place-items-center" aria-label="Diminuer" onClick={() => (l.qty > 1 ? cart.step(l.key, -1) : setAsked(l))}><Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden /></button>
                             <span className="w-6 text-center font-mono text-sm">{l.qty}</span>
-                            <button type="button" className="grid h-11 w-10 place-items-center" aria-label="Augmenter" onClick={() => cart.setQty(l.key, l.qty + 1)}><Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden /></button>
+                            <button type="button" className="grid h-11 w-10 place-items-center" aria-label="Augmenter" onClick={() => cart.step(l.key, 1)}><Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden /></button>
                           </div>
                           <span className="font-mono">{money(l.unitPrice * l.qty)}</span>
                         </div>

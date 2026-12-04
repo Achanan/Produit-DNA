@@ -4,6 +4,7 @@ import { Minus, Plus } from 'lucide-react'
 import type { SockDetails } from '../../data/types'
 import { useStage } from '../../state/stage'
 import { Section } from '../../modules/Section'
+import { radio } from '../../lib/arrows'
 import { Swatches } from '../../modules/controls'
 import { CutPhoto } from '../../modules/photos'
 import { officialPhotos } from '../../lib/photos'
@@ -45,11 +46,11 @@ export function SockComfortMap() {
           })}
         </div>
         <div>
-          <div className="grid gap-2" role="tablist" aria-label="Zones de la chaussette">
+          <div className="grid gap-2" role="tablist" aria-orientation="vertical" aria-label="Zones de la chaussette">
             {d.zones.map((x, i) => {
               const on = x.id === zone
               return (
-                <button key={x.id} role="tab" type="button" aria-selected={on} aria-controls="zone-panel" onClick={() => setZone(x.id)}
+                <button key={x.id} id={`zone-tab-${x.id}`} role="tab" type="button" aria-selected={on} aria-controls={`zone-panel-${x.id}`} tabIndex={on ? 0 : -1} onClick={() => setZone(x.id)}
                   className={`flex min-h-12 items-center gap-4 rounded-dna-sm px-4 text-left transition-colors duration-200 ${on ? 'bg-dna-ink text-dna-bg' : 'hover:bg-dna-surface'}`}>
                   <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-medium ${on ? 'bg-dna-accent text-dna-accent-ink' : 'border border-dna-line'}`}>{i + 1}</span>
                   <span className="font-medium">{x.label}</span>
@@ -57,12 +58,11 @@ export function SockComfortMap() {
               )
             })}
           </div>
-          <AnimatePresence mode="wait">
-            <motion.p key={zone} id="zone-panel" role="tabpanel" className="mt-6 min-h-14 text-lg leading-snug text-pretty"
-              initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
-              {z.body}
-            </motion.p>
-          </AnimatePresence>
+          {d.zones.map((x) => (
+            <div key={x.id} id={`zone-panel-${x.id}`} role="tabpanel" aria-labelledby={`zone-tab-${x.id}`} tabIndex={0} hidden={x.id !== zone} className="mt-6 min-h-14 text-lg leading-snug text-pretty">
+              <motion.p key={String(x.id === zone)} initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>{x.body}</motion.p>
+            </div>
+          ))}
           {p.variants.colors && (
             <div className="mt-8"><Swatches name={`${p.id}-map`} size="lg" colors={p.variants.colors} value={sel.colorId} onChange={(id) => setSel({ colorId: id })} /></div>
           )}
@@ -168,7 +168,7 @@ export function SockCourt() {
   return (
     <Section id="court" title="Sur le court" intro="Choisissez votre sport. Les zones qui travaillent le plus grossissent.">
       <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Votre sport">
-        {d.courts.map((x) => <button key={x.sport} type="button" role="radio" aria-checked={x.sport === sport} onClick={() => setSport(x.sport)} className={`min-h-11 border px-5 ${x.sport === sport ? 'border-dna-ink bg-dna-ink text-dna-bg' : 'border-dna-line bg-dna-surface hover:border-dna-ink'}`}>{x.sport}</button>)}
+        {d.courts.map((x) => <button key={x.sport} {...radio(d.courts.map((t) => t.sport), sport, x.sport)} onClick={() => setSport(x.sport)} className={`min-h-11 border px-5 ${x.sport === sport ? 'border-dna-ink bg-dna-ink text-dna-bg' : 'border-dna-line bg-dna-surface hover:border-dna-ink'}`}>{x.sport}</button>)}
       </div>
       <div className="mt-8 grid items-center gap-8 md:grid-cols-2">
         <div className={`court court-${d.courts.indexOf(k)}`}>

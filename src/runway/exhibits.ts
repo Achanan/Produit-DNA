@@ -28,9 +28,6 @@ function zone(id: SockDetails['zones'][number]['id'], photo: string, x: number, 
   return { label: z.label, text: z.body, photo, x, y }
 }
 
-const tent = products.find((p) => p.details?.kind === 'tent')!
-const fact = (label: string, i: number, photo: string, x: number, y: number) => ({ label, text: tent.features[i].body, photo, x, y })
-
 export const exhibits: Exhibit[] = [
   { product: bike, name: 'Le vélo entier', cutout: '8766974-0', ratio: 852 / 494, size: 0.72,
     pieces: [part('frame', 'Poids (M)', 10, 56, 43), part('drivetrain', 'Groupe', 6, 45, 71), part('wheels', 'Pneus', 11, 20, 36)] },
@@ -40,8 +37,8 @@ export const exhibits: Exhibit[] = [
     pieces: [part('cockpit', 'Évasement', 7, 60, 7), part('fork', 'Matière', 8, 60, 48), part('brakes', 'Disques', 8, 70, 63)] },
   { product: sock, name: 'La chaussette blanche', cutout: '8795952-1', ratio: 422 / 624, size: 0.66,
     pieces: [zone('cuff', '8795952-1', 52, 18), zone('arch', '8795952-4', 40, 58), zone('toe', '8795952-2', 84, 92)] },
-  { product: tent, name: 'La tente', cutout: 'tente', ratio: 800 / 440, size: 0.66,
-    pieces: [fact('Montage Easy', 0, 'tente-1', 50, 11), fact('Fresh & Black', 1, 'tente-2', 45, 55), fact('Testée sous la pluie', 2, 'tente-3', 78, 45)] },
+  { product: bike, name: "L'arrière du vélo", cutout: '8766974-3', ratio: 522 / 687, size: 1,
+    pieces: [part('drivetrain', 'Cassette', 6, 40, 75), part('frame', 'Pneu max.', 10, 50, 45), part('wheels', 'Montage', 11, 12, 60)] },
   { product: sock, name: 'Le dos de la chaussette', cutout: '8795951-3', ratio: 412 / 640, size: 0.66,
     pieces: [zone('cuff', '8795951-3', 50, 18), zone('heel', '8795951-3', 18, 68), zone('sole', '8795951-4', 62, 88)] },
 ]

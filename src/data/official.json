@@ -147,7 +147,10 @@
     "maintenance": "Laver avec un programme délicat.\nLaver avant la première utilisation.",
     "manual": null,
     "co2": 1.4533529135075465,
-    "sparePartsUrl": "https://www.decathlon.fr/p-a/chaussettes-de-sport-hautes-rs-100/_/N-0?mc=8795952"
+    "spareParts": {
+      "8795951": "https://www.decathlon.fr/p-a/chaussettes-de-sport-hautes-rs-100/_/N-0?mc=8795951",
+      "8795952": "https://www.decathlon.fr/p-a/chaussettes-de-sport-hautes-rs-100/_/N-0?mc=8795952"
+    }
   },
   "gravel-grvl-af": {
     "source": "velo.json",
@@ -326,6 +329,8 @@
     "maintenance": "Après le lavage, frottez avec un chiffon sec pour éliminer toute trace d'humidité. Lubrifiez la transmission et rangez le vélo dans un endroit frais et sec, à l'abri des produits corrosifs et de l'air salin.",
     "manual": "https://cdn.decathlon-share.com/product-user-guide/620278fb514df/world-usg-multilingual-bike-manual.pdf",
     "co2": null,
-    "sparePartsUrl": "https://www.decathlon.fr/p-a/velo-gravel-sram-apex-1x12v-grvl-af-beige/_/N-0?mc=8766974"
+    "spareParts": {
+      "8766974": "https://www.decathlon.fr/p-a/velo-gravel-sram-apex-1x12v-grvl-af-beige/_/N-0?mc=8766974"
+    }
   }
 }

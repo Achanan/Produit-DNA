@@ -47,11 +47,4 @@ export const PROFILES: Record<string, CategoryProfile> = {
     motion: { name: 'vitesse', distance: 220, axis: 'x', skew: -14, blur: 0, stagger: 0.04, transition: { type: 'spring', stiffness: 210, damping: 24 } },
     modules: ['hero', 'personal-brief', 'bike-geometry', 'bike-components', 'bike-gears', 'bike-service', 'bike-terrain', 'specs', 'official-sheet', 'accessories', 'reviews', 'second-life'],
   },
-  tent: {
-    category: 'tent',
-    label: 'Tente',
-    archetype: 'sheltered',
-    kicker: 'Dormir dehors',
-    modules: ['hero', 'personal-brief', 'tent-setup', 'tent-weather', 'tent-space', 'specs', 'accessories', 'reviews', 'second-life'],
-  },
 }

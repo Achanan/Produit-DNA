@@ -29,7 +29,7 @@ for (const [id, file] of [['chaussettes-rs100', 'chaussettes.json'], ['gravel-gr
     benefits: d.productBenefits.map((b) => ({ label: b.productBenefitLabel, value: b.productBenefitValue })),
     guarantee: d.guarantee, labTests: d.labTests, maintenance: d.maintenanceAdv, manual: d.notice ?? null,
     co2: d.climateImpactKgCO2e ? +d.climateImpactKgCO2e.total : null,
-    sparePartsUrl: `https://www.decathlon.fr/${models[0].sparePartsUrl}`,
+    spareParts: Object.fromEntries(models.map((m) => [m.modelId, m.sparePartsUrl ? `https://www.decathlon.fr/${m.sparePartsUrl}` : null])),
   }
 }
 writeFileSync(new URL('../src/data/official.json', import.meta.url), JSON.stringify(out, null, 2) + '\n')

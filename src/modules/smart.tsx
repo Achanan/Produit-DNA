@@ -3,6 +3,8 @@ import { Check, Plus } from 'lucide-react'
 import type { Level, SockDetails } from '../data/types'
 import { officialOf } from '../data'
 import { LEVELS, brief, rankReviews, readNeed, sizeFor, summarize, topicLabel } from '../engine/personalize'
+import { radio } from '../lib/arrows'
+import { heightNotCovered } from '../lib/sizing'
 import { money } from '../lib/format'
 import { ask, setAi, useAi } from '../state/ai'
 import { usePrefs } from '../state/prefs'
@@ -22,7 +24,9 @@ export function PersonalBrief() {
   const ai = useAi(p.id, prefs.level, prefs.need)
   const b = ai.answer ?? brief(p, prefs.level)
   const need = readNeed(prefs.need, p)
-  const size = ai.answer?.sizeId || sizeFor(need, p)
+  // A height we can read follows the official table, even when Claude proposes a size.
+  const bikeHeight = p.details?.kind === 'bike' ? need.heightCm : undefined
+  const size = bikeHeight ? sizeFor(need, p) : ai.answer?.sizeId || sizeFor(need, p)
   const askAi = async (level: Level, text: string) => {
     const a = await ask(p.id, level, text)
     if (a && a.level !== level) set({ level: a.level })
@@ -38,7 +42,7 @@ export function PersonalBrief() {
         <div className="lg:col-span-5">
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Votre niveau">
             {LEVELS.map((l) => (
-              <button key={l.id} type="button" role="radio" aria-checked={prefs.level === l.id} onClick={() => { set({ level: l.id }); void askAi(l.id, prefs.need) }} className={chip(prefs.level === l.id)}>{l.label}</button>
+              <button key={l.id} {...radio(LEVELS.map((x) => x.id), prefs.level, l.id)} onClick={() => { set({ level: l.id }); void askAi(l.id, prefs.need) }} className={chip(prefs.level === l.id)}>{l.label}</button>
             ))}
           </div>
           {ai.ready && (
@@ -63,6 +67,7 @@ export function PersonalBrief() {
             {ai.busy && <p>Claude réécrit la page…</p>}
             {ai.failed && <p>L'IA ne répond pas. La page utilise son moteur local.</p>}
             {ai.answer ? ai.answer.understood.length > 0 && <p>Compris : {ai.answer.understood.join(', ')}.</p> : prefs.need && !ai.busy && (found.length ? <p>Compris : {found.join(', ')}.</p> : <p>Je n'ai rien reconnu. Essayez avec votre taille, votre niveau ou votre sport.</p>)}
+            {bikeHeight && !size && p.details?.kind === 'bike' && <p className="mt-2">{heightNotCovered(p.details.geometry, bikeHeight)}</p>}
             {size && (sel.sizeId === size
               ? <p className="mt-2 font-medium">Taille {size} sélectionnée.</p>
               : <button type="button" onClick={() => setSel({ sizeId: size })} className={`mt-2 ${chip(false)}`}>Choisir la taille {size}</button>)}
@@ -139,7 +144,7 @@ export function Accessories() {
   return (
     <Section id="accessories" title="Les accessoires utiles" intro="Choisissez votre usage : la liste change.">
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Votre usage">
-        {p.usage.scenarios.map((s) => <button key={s} type="button" role="radio" aria-checked={s === when} onClick={() => setPicked(s)} className={chip(s === when)}>{s}</button>)}
+        {p.usage.scenarios.map((s) => <button key={s} {...radio(p.usage.scenarios, when, s)} onClick={() => setPicked(s)} className={chip(s === when)}>{s}</button>)}
       </div>
       <ul className="acc-list mt-6 divide-y divide-dna-line border-y border-dna-line" aria-live="polite">
         {p.accessories!.filter((a) => a.when.includes(when)).map((a) => (
@@ -162,9 +167,10 @@ const STATES = [
 ] as const
 
 export function SecondLife() {
-  const { c } = useStage()
+  const { c, sel } = useStage()
   const p = c.product
   const o = officialOf(p.id)
+  const parts = o?.spareParts[sel.colorId ?? '']
   const [st, setSt] = useState<string>('ok')
   const [title, text] = STATES.find((s) => s.id === st)![p.details?.kind === 'socks' ? 'socks' : 'other']
   const guarantee = o?.guarantee.split('\n').pop()
@@ -173,16 +179,10 @@ export function SecondLife() {
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-dna border border-dna-line bg-dna-surface p-6">
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="État du produit">
-            {STATES.map((s) => <button key={s.id} type="button" role="radio" aria-checked={st === s.id} onClick={() => setSt(s.id)} className={chip(st === s.id)}>{s.label}</button>)}
+            {STATES.map((s) => <button key={s.id} {...radio(STATES.map((x) => x.id as string), st, s.id)} onClick={() => setSt(s.id)} className={chip(st === s.id)}>{s.label}</button>)}
           </div>
           <div className="mt-6" aria-live="polite"><p className="dna-display text-3xl">{title}</p><p className="mt-3">{text}</p></div>
         </div>
-        {!o && p.aftercare && (
-          <dl className="grid content-start gap-4">
-            <div><dt className="text-sm text-dna-muted">Garantie</dt><dd>{p.aftercare.guarantee}</dd></div>
-            <div><dt className="text-sm text-dna-muted">Entretien</dt><dd>{p.aftercare.maintenance}</dd></div>
-          </dl>
-        )}
         {o && (
           <div className="grid content-start gap-4">
           <dl className="grid gap-4">
@@ -191,7 +191,8 @@ export function SecondLife() {
             {o.co2 !== null && <div><dt className="text-sm text-dna-muted">Impact climat indiqué sur la fiche</dt><dd>{o.co2.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} kg CO₂e</dd></div>}
           </dl>
             <div className="flex flex-wrap gap-3">
-              <a className="flex min-h-11 items-center underline" href={o.sparePartsUrl} target="_blank" rel="noreferrer">Pièces détachées (nouvel onglet)</a>
+              {parts ? <a className="flex min-h-11 items-center underline" href={parts} target="_blank" rel="noreferrer">Pièces détachées (nouvel onglet)</a>
+                : <p className="flex min-h-11 items-center text-dna-muted">Pas de lien vers les pièces détachées pour ce coloris.</p>}
               {o.manual && <a className="flex min-h-11 items-center underline" href={o.manual} target="_blank" rel="noreferrer">Notice (nouvel onglet)</a>}
             </div>
           </div>
@@ -237,10 +238,10 @@ export function BikeService() {
         <div className="rounded-dna border border-dna-line bg-dna-surface p-6">
           <p className="flex flex-wrap items-center gap-3"><span className="font-medium">Atelier</span><span className={DEMO}>Créneaux de démonstration</span></p>
           <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Service d'atelier">
-            {JOBS.map((j) => <button key={j.id} type="button" role="radio" aria-checked={job === j.id} onClick={() => { setJob(j.id); setDone(false) }} className={chip(job === j.id)}>{j.label}</button>)}
+            {JOBS.map((j) => <button key={j.id} {...radio(JOBS.map((x) => x.id), job, j.id)} onClick={() => { setJob(j.id); setDone(false) }} className={chip(job === j.id)}>{j.label}</button>)}
           </div>
           <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Créneau">
-            {SLOTS.map((s) => <button key={s} type="button" role="radio" aria-checked={slot === s} onClick={() => { setSlot(s); setDone(false) }} className={chip(slot === s)}>{s}</button>)}
+            {SLOTS.map((s) => <button key={s} {...radio(SLOTS, slot, s)} onClick={() => { setSlot(s); setDone(false) }} className={chip(slot === s)}>{s}</button>)}
           </div>
           <button type="button" disabled={!slot} onClick={() => setDone(true)} className="mt-5 min-h-12 rounded-dna-sm bg-dna-accent px-5 font-medium text-dna-accent-ink disabled:opacity-50">Réserver (simulation)</button>
           <p role="status" className="mt-3">{done && <><Check className="mr-2 inline h-4 w-4" strokeWidth={1.5} aria-hidden />{JOBS.find((j) => j.id === job)!.label}, {slot}. Aucune vraie réservation n'est envoyée.</>}</p>

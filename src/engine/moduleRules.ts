@@ -22,7 +22,4 @@ export const MODULE_RULES: Record<string, (p: Product) => boolean> = {
   'bike-gears': (p) => p.details?.kind === 'bike' && p.specs.some((g) => g.items.some((i) => i.label === 'Cassette')),
   'bike-terrain': (p) => p.details?.kind === 'bike' && p.details.terrain.length > 0,
   'sock-court': (p) => p.details?.kind === 'socks' && p.details.courts.length > 0,
-  'tent-setup': (p) => p.details?.kind === 'tent' && p.details.steps.length > 0,
-  'tent-weather': (p) => p.details?.kind === 'tent',
-  'tent-space': (p) => p.details?.kind === 'tent',
 }

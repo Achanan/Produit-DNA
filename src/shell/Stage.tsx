@@ -21,7 +21,6 @@ import { Readout } from './Readout'
 
 const BACKDROPS = {
   socks: lazy(() => import('../categories/socks/SockBackdrop')),
-  tent: lazy(() => import('../categories/tent/TentBackdrop')),
   bike: lazy(() => import('../categories/bike/BikeBackdrop')),
 }
 
@@ -71,7 +70,7 @@ export function Stage({ c: shown }: { c: Composition }) {
     <StageContext.Provider value={ctx}>
       <div onKeyDown={onArrowKeys} ref={rootRef} id="experience" className="dna-stage relative min-h-screen pt-16" style={{ ...vars, colorScheme: theme.scheme }} data-archetype={shown.archetype.id}>
         {Backdrop && !prefs.calm && <Suspense><Backdrop still={reduced} /></Suspense>}
-        <Dock others={compositions.filter((c) => c !== shown)} modules={arrange(shown.modules, prefs.level, prefs.calm)} />
+        <Dock readout={!prefs.calm} others={compositions.filter((c) => c !== shown)} modules={arrange(shown.modules, prefs.level, prefs.calm)} />
         <ComfortPanel product={p} />
         <main id="product" className="relative scroll-mt-32 overflow-x-clip" aria-label={`${p.name} — présentation ${shown.archetype.label}`}>
           <Hero ref={buyRef} />

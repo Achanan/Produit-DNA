@@ -46,7 +46,3 @@ export function framePaths(m: FrameModel) {
     bar: `M ${P(c)} C ${P({ x: c.x + 70, y: c.y })} ${P({ x: c.x + 80, y: c.y - 60 })} ${P({ x: c.x + 60, y: c.y - 110 })} C ${P({ x: c.x + 45, y: c.y - 140 })} ${P({ x: c.x + 5, y: c.y - 140 })} ${P({ x: c.x - 15, y: c.y - 125 })}`,
   }
 }
-
-export function recommendSize(rows: BikeGeometryRow[], heightCm: number) {
-  return rows.find((r) => heightCm >= r.riderMin && heightCm < r.riderMax) ?? (heightCm < rows[0].riderMin ? rows[0] : rows[rows.length - 1])
-}

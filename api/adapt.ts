@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   const { productId, level, need } = question
   const product = catalogue.products.find((p) => p.id === productId)
   if (!product) return json({ error: 'unknown-product' }, 404)
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local'
+  const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local'
   if (tooMany(ip, 30) || tooMany('*', 300)) return json({ error: 'busy' }, 429)
 
   const o = (official as Record<string, unknown>)[productId] as { sizes: string[]; price: number; images: unknown; stock: unknown } | undefined

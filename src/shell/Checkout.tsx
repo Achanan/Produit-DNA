@@ -1,7 +1,8 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { money } from '../lib/format'
-import type { CartLine } from '../state/cart'
+import { useCart, type CartLine } from '../state/cart'
+import { signature } from '../state/cartStore'
 
 const DELIVERY = [
   { id: 'store', label: 'Retrait en magasin', note: 'Vous venez chercher votre commande' },
@@ -12,17 +13,20 @@ const PAYMENT = [
   { id: 'desk', label: 'En magasin', note: 'Vous payez à la caisse' },
 ]
 
+/** Paying at the counter needs a visit to the store. */
+const accepts = (delivery: string, payment: string) => payment !== 'desk' || delivery === 'store'
+
 export interface Order { number: string; lines: CartLine[]; total: number; delivery: string; payment: string }
 
-function Choice({ legend, name, options, value, onChange, disabled }: { legend: string; name: string; options: typeof DELIVERY; value: string; onChange: (id: string) => void; disabled: boolean }) {
+function Choice({ legend, name, options, value, onChange, disabled, off = {} }: { legend: string; name: string; options: typeof DELIVERY; value: string; onChange: (id: string) => void; disabled: boolean; /** options that cannot be chosen, with the reason */ off?: Record<string, string> }) {
   return (
     <fieldset disabled={disabled}>
       <legend className="mb-3 font-medium">{legend}</legend>
       <div className="grid gap-2">
         {options.map((o) => (
-          <label key={o.id} className="flex min-h-16 cursor-pointer items-center gap-4 rounded-xl border border-shell-line px-4 has-checked:border-shell-ink has-checked:ring-1 has-checked:ring-shell-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
-            <input type="radio" name={name} value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} className="h-5 w-5 accent-[var(--color-shell-ink)]" />
-            <span><span className="block">{o.label}</span><span className="block text-sm text-shell-muted">{o.note}</span></span>
+          <label key={o.id} className="flex min-h-16 cursor-pointer items-center gap-4 rounded-xl border border-shell-line px-4 has-disabled:cursor-not-allowed has-checked:border-shell-ink has-checked:ring-1 has-checked:ring-shell-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+            <input type="radio" name={name} value={o.id} checked={value === o.id} disabled={o.id in off} onChange={() => onChange(o.id)} className="h-5 w-5 accent-[var(--color-shell-ink)]" />
+            <span><span className={`block ${o.id in off ? 'text-shell-muted' : ''}`}>{o.label}</span><span className="block text-sm text-shell-muted">{off[o.id] ?? o.note}</span></span>
           </label>
         ))}
       </div>
@@ -35,26 +39,59 @@ export function Checkout({ lines, total, onBack, onDone }: { lines: CartLine[]; 
   const [delivery, setDelivery] = useState('store')
   const [payment, setPayment] = useState('card')
   const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
+  const { place } = useCart()
   const timer = useRef(0)
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => { title.current?.focus(); return () => clearTimeout(timer.current) }, [])
+
+  // This panel covers the page, so a change seen here comes from another tab: stop and ask again.
+  const changed = () => {
+    clearTimeout(timer.current)
+    setBusy(false)
+    setProblem('Votre panier a changé dans un autre onglet. Vérifiez le nouveau total avant de payer.')
+  }
+  const now = signature(lines)
+  const seen = useRef(now)
+  useEffect(() => {
+    if (seen.current === now) return
+    seen.current = now
+    changed()
+  }, [now])
+
+  const chooseDelivery = (id: string) => {
+    setDelivery(id)
+    setProblem('')
+    if (!accepts(id, payment)) setPayment('card')
+  }
   const pay = (e: React.FormEvent) => {
     e.preventDefault()
     if (busy) return
+    if (!accepts(delivery, payment)) {
+      setPayment('card')
+      setProblem('Le paiement en magasin est possible seulement avec le retrait en magasin. Nous avons choisi la carte bancaire : vérifiez, puis validez.')
+      return
+    }
+    setProblem('')
     setBusy(true)
-    timer.current = window.setTimeout(() => onDone({
-      number: `DEMO-${String(Math.floor(Math.random() * 9000) + 1000)}`, lines, total,
-      delivery: DELIVERY.find((d) => d.id === delivery)!.label, payment: PAYMENT.find((d) => d.id === payment)!.label,
-    }), 1500)
+    timer.current = window.setTimeout(async () => {
+      const ok = await place(lines, () => onDone({
+        number: `DEMO-${String(Math.floor(Math.random() * 9000) + 1000)}`, lines, total,
+        delivery: DELIVERY.find((d) => d.id === delivery)!.label, payment: PAYMENT.find((d) => d.id === payment)!.label,
+      }))
+      if (!ok) changed()
+    }, 1500)
   }
   return (
     <form onSubmit={pay} className="flex min-h-0 flex-1 flex-col">
       <div className="grid flex-1 content-start gap-7 overflow-y-auto p-5">
         <h3 ref={title} tabIndex={-1} className="text-xl font-medium outline-none">Finaliser la commande</h3>
-        <Choice legend="1. Livraison" name="delivery" options={DELIVERY} value={delivery} onChange={setDelivery} disabled={busy} />
-        <Choice legend="2. Paiement" name="payment" options={PAYMENT} value={payment} onChange={setPayment} disabled={busy} />
+        <Choice legend="1. Livraison" name="delivery" options={DELIVERY} value={delivery} onChange={chooseDelivery} disabled={busy} />
+        <Choice legend="2. Paiement" name="payment" options={PAYMENT} value={payment} onChange={setPayment} disabled={busy}
+          off={accepts(delivery, 'desk') ? {} : { desk: 'Seulement avec le retrait en magasin' }} />
       </div>
       <div className="border-t border-shell-line p-5">
+        {problem && <p role="alert" className="mb-3 border-l-4 border-danger pl-3 text-sm">{problem}</p>}
         <div className="flex justify-between text-lg"><span>Total</span><span className="font-mono font-medium">{money(total)}</span></div>
         <p className="mt-1 text-sm text-shell-muted">Démonstration : rien n'est payé ni envoyé.</p>
         <div className="mt-4 flex gap-2">
