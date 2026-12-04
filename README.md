@@ -8,6 +8,7 @@ La page produit change de forme selon l'article et selon le visiteur.
 | `index.html` | Accueil : les deux objets sur un carrousel 3D (`src/runway`) |
 | `chaussettes.html` | Page des chaussettes : style doux, flou, formes rondes, mouvement lent |
 | `velo.html` | Page du vélo gravel : style rapide, lignes de vitesse, formes tranchantes ; photos, taille, pièces, vitesses, atelier, terrain |
+| `tente.html` | Page de la tente : l'heure change la lumière, montage, météo, place |
 
 Elle se présente comme une salle du Musée des réussites 2006–2046, le sujet national.
 
@@ -18,11 +19,17 @@ Elle se présente comme une salle du Musée des réussites 2006–2046, le sujet
 | Niveau | Ce qui est fait |
 |---|---|
 | 1. Géométrie variable | Chaussettes : lots et résistance. Vélo : géométrie, composants, stock par taille et atelier. |
-| 2. Créativité UX | Guide des tailles, accessoires selon l'usage, seconde vie, terrain. |
+| 2. Créativité UX | Guide des tailles, accessoires selon l'usage, seconde vie, mise en situation (terrain du vélo, court des chaussettes, météo de la tente). |
 | 3. Accessibilité | Clavier, lecture épurée, écoute de la fiche, taille du texte, texte aéré, contraste, mode sombre. |
-| 4. Personnalisation | Moteur intelligent local : contenu selon le niveau, phrase libre comprise, avis triés avec la raison. |
+| 4. Personnalisation | IA Claude ou moteur local : contenu selon le niveau, phrase libre comprise, avis triés avec la raison. |
 
-Le moteur du niveau 4 utilise des règles (`src/engine/personalize.ts`). Il n'appelle pas de LLM.
+### IA du niveau 4
+
+- **Claude** (`api/adapt.ts`) réécrit la fiche, choisit la taille et trie les avis. La clé reste sur le serveur. Claude ne reçoit que la fiche, le niveau et la phrase.
+- **Moteur local** (`src/engine/personalize.ts`) : des règles, sans internet. Il sert sans clé, ou si l'IA ne répond pas.
+- Rien n'est envoyé tant que le visiteur n'a pas coché « Utiliser l'IA Claude ».
+
+Pour l'activer : copier `.env.example` en `.env`, y mettre la clé, puis relancer `npm run dev`. En ligne, il faut un hébergeur qui exécute `api/` (par exemple Vercel) avec la variable `ANTHROPIC_API_KEY`. Sur un hébergeur statique, seul le moteur local fonctionne. Fixez aussi une limite de dépense dans la Claude Console.
 
 ## Données
 
@@ -30,7 +37,8 @@ Les fichiers officiels sont dans `data/official/`. `npm run import:official` cr�
 Le site fonctionne donc sans internet.
 
 - **Officiel :** photos, textes de la fiche, cotes du cadre, prix, tailles, stocks, note moyenne, matières, entretien et garantie des chaussettes et du vélo.
-- **Démonstration :** textes des avis, créneaux d'atelier et notes de terrain.
+- **Page publique decathlonpro.fr :** chiffres et prix de la tente. Son image est un dessin.
+- **Démonstration :** textes des avis, notes des sports, créneaux d'atelier et notes de terrain.
 - **Imaginé :** les souvenirs de 2046.
 
 ## Tech stack
@@ -45,7 +53,7 @@ Le site fonctionne donc sans internet.
 | Fonts | Fontsource (Inter, Bricolage Grotesque, Barlow Condensed, JetBrains Mono) |
 | Linting | oxlint |
 
-There is no backend, database or authentication; everything runs in the browser.
+One optional server function (`api/adapt.ts`, Anthropic SDK). No database or authentication.
 
 ## Getting started
 
@@ -74,7 +82,7 @@ The build uses a relative base (`base: './'`), so `dist/` can be served from any
 src/data/products.json      dataset (single source of truth)
 src/data/types.ts           schema; `details` is a discriminated union per category
 src/engine/dna.ts           product → 6 traits, derived from data only
-src/engine/archetypes.ts    2 archetypes (theme, type, motion, generic modules) + ordered rules
+src/engine/archetypes.ts    3 archetypes (theme, type, motion, generic modules) + ordered rules
 src/engine/profiles.ts      optional category profiles that refine an archetype
 src/engine/moduleRules.ts   data each module needs; unsupported modules are dropped (and reported)
 src/engine/compose.ts       product → Composition { theme, motion, hero layout, modules, trace }

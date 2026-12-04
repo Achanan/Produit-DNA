@@ -3,7 +3,7 @@ import { TraitBars } from '../modules/Fingerprint'
 import { TRAIT_ORDER } from '../engine/dna'
 
 const MODULE_NAMES: Record<string, string> = {
-  hero: 'présentation', 'personal-brief': 'page adaptée', 'sock-comfort-map': 'zones', 'sock-resistance': 'résistance', 'sock-size-finder': 'taille', benefits: 'avantages', 'sock-materials': 'matières', 'official-sheet': 'fiche officielle', accessories: 'accessoires', reviews: 'avis', 'second-life': 'seconde vie', 'bike-geometry': 'géométrie', 'bike-components': 'composants', 'bike-gears': 'vitesses', 'bike-service': 'atelier', 'bike-terrain': 'terrain', specs: 'caractéristiques',
+  hero: 'présentation', 'personal-brief': 'page adaptée', 'sock-comfort-map': 'zones', 'sock-resistance': 'résistance', 'sock-size-finder': 'taille', benefits: 'avantages', 'sock-materials': 'matières', 'official-sheet': 'fiche officielle', accessories: 'accessoires', reviews: 'avis', 'second-life': 'seconde vie', 'bike-geometry': 'géométrie', 'bike-components': 'composants', 'bike-gears': 'vitesses', 'bike-service': 'atelier', 'bike-terrain': 'terrain', 'sock-court': 'sur le court', 'tent-setup': 'montage', 'tent-weather': 'météo', 'tent-space': 'place', specs: 'caractéristiques',
 }
 
 /** Makes the adaptation engine legible: the traits, the rule that fired, and what was composed. */

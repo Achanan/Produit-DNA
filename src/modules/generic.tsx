@@ -12,6 +12,8 @@ const KIND_LABEL: Record<FeatureKind, string> = { comfort: 'Confort', performanc
 
 export function SampleBadge() {
   const { c } = useStage()
+  const src = c.product.source
+  if (src) return <p className="text-sm text-dna-muted">Chiffres lus le {new Date(src.read).toLocaleDateString('fr-FR')} sur <a className="underline" href={src.url} target="_blank" rel="noreferrer">{src.label} (nouvel onglet)</a></p>
   if (c.product.official || datasetMeta.status !== 'sample') return null
   return (
     <span title={datasetMeta.note} className="dna-data inline-flex items-center text-sm text-dna-muted">

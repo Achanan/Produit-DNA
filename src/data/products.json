@@ -191,7 +191,57 @@
             "shoeEuMax": 46
           }
         ],
-        "care": []
+        "care": [],
+        "courts": [
+          {
+            "sport": "Tennis",
+            "move": "Courses, arrêts et changements de direction",
+            "zones": {
+              "heel": 4,
+              "toe": 5,
+              "sole": 4,
+              "arch": 4,
+              "cuff": 2
+            },
+            "tip": "Les arrêts poussent les orteils vers l’avant : la pointe renforcée travaille le plus."
+          },
+          {
+            "sport": "Padel",
+            "move": "Petits pas et demi-tours près des vitres",
+            "zones": {
+              "heel": 4,
+              "toe": 3,
+              "sole": 5,
+              "arch": 4,
+              "cuff": 2
+            },
+            "tip": "Les appuis courts et répétés chargent la plante : la bouclette amortit."
+          },
+          {
+            "sport": "Badminton",
+            "move": "Fentes rapides et sauts",
+            "zones": {
+              "heel": 5,
+              "toe": 4,
+              "sole": 4,
+              "arch": 3,
+              "cuff": 2
+            },
+            "tip": "Chaque fente se pose sur le talon : c’est la zone renforcée à vérifier en premier."
+          },
+          {
+            "sport": "Squash",
+            "move": "Départs très vifs dans un petit espace",
+            "zones": {
+              "heel": 3,
+              "toe": 5,
+              "sole": 4,
+              "arch": 5,
+              "cuff": 2
+            },
+            "tip": "Les départs vifs demandent un pied bien tenu : le maintien compte autant que la pointe."
+          }
+        ]
       },
       "official": true,
       "accessories": [
@@ -263,6 +313,76 @@
           "level": "debutant",
           "days": 60,
           "text": "La taille est un peu petite, prenez au-dessus si vous hésitez."
+        },
+        {
+          "author": "Yanis",
+          "rating": 5,
+          "level": "debutant",
+          "days": 5,
+          "text": "Première saison de tennis, aucune ampoule et un vrai confort sous le pied."
+        },
+        {
+          "author": "Eva",
+          "rating": 4,
+          "level": "regulier",
+          "days": 18,
+          "text": "Je joue deux fois par semaine au padel, le talon reste bien en place et solide."
+        },
+        {
+          "author": "Manon",
+          "rating": 2,
+          "level": "expert",
+          "days": 22,
+          "text": "Pas assez précis pour la compétition, le pied glisse dans un match intense."
+        },
+        {
+          "author": "Hugo",
+          "rating": 5,
+          "level": "regulier",
+          "days": 90,
+          "text": "Après un an de lavage à 40 degrés, la pointe résiste sans trou."
+        },
+        {
+          "author": "Lina",
+          "rating": 4,
+          "level": "debutant",
+          "days": 28,
+          "text": "Moelleuses, mais un peu chaudes en salle de badminton."
+        },
+        {
+          "author": "Ilyes",
+          "rating": 3,
+          "level": "regulier",
+          "days": 55,
+          "text": "Le prix est très bas, mais le blanc ternit avec les lavages."
+        },
+        {
+          "author": "Zoé",
+          "rating": 5,
+          "level": "debutant",
+          "days": 14,
+          "text": "Pointure 38, la taille 35/38 me va parfaitement."
+        },
+        {
+          "author": "Gabin",
+          "rating": 4,
+          "level": "expert",
+          "days": 35,
+          "text": "Pour l'entraînement le confort suffit, je garde une paire plus fine en match."
+        },
+        {
+          "author": "Rose",
+          "rating": 2,
+          "level": "regulier",
+          "days": 48,
+          "text": "Sur moi la tige est trop grande et elle descend."
+        },
+        {
+          "author": "Adam",
+          "rating": 5,
+          "level": "expert",
+          "days": 10,
+          "text": "J'achète le lot de neuf paires pour la saison, bon budget pour s'entraîner."
         }
       ],
       "museum": {
@@ -752,6 +872,76 @@
           "level": "debutant",
           "days": 70,
           "text": "La taille est difficile à choisir, demandez un réglage en atelier."
+        },
+        {
+          "author": "Lucie",
+          "rating": 5,
+          "level": "regulier",
+          "days": 6,
+          "text": "Deux jours de bikepacking avec des sacoches, position confortable du début à la fin."
+        },
+        {
+          "author": "Nathan",
+          "rating": 4,
+          "level": "expert",
+          "days": 27,
+          "text": "Les freins sont puissants, la transmission mono-plateau manque d'un pignon intermédiaire en montée."
+        },
+        {
+          "author": "Salomé",
+          "rating": 5,
+          "level": "debutant",
+          "days": 17,
+          "text": "Un seul levier pour les vitesses, parfait pour débuter sur chemin."
+        },
+        {
+          "author": "Karim",
+          "rating": 4,
+          "level": "regulier",
+          "days": 41,
+          "text": "Pneus larges et rassurants dans les sous-bois, un peu lents sur route."
+        },
+        {
+          "author": "Anaïs",
+          "rating": 3,
+          "level": "debutant",
+          "days": 52,
+          "text": "Très bon vélo mais il faut un réglage de la selle pour être à l'aise."
+        },
+        {
+          "author": "Paul",
+          "rating": 5,
+          "level": "expert",
+          "days": 13,
+          "text": "Cadre vif et solide, il accepte des pneus de 50 mm."
+        },
+        {
+          "author": "Clara",
+          "rating": 4,
+          "level": "regulier",
+          "days": 30,
+          "text": "Bon prix pour un groupe de 12 vitesses."
+        },
+        {
+          "author": "Enzo",
+          "rating": 2,
+          "level": "expert",
+          "days": 64,
+          "text": "Le poids se sent en course, je le réserve au voyage."
+        },
+        {
+          "author": "Maya",
+          "rating": 5,
+          "level": "debutant",
+          "days": 21,
+          "text": "Je mesure 1m65, la taille S me convient et les freins rassurent."
+        },
+        {
+          "author": "Victor",
+          "rating": 3,
+          "level": "regulier",
+          "days": 80,
+          "text": "Après l'hiver et la boue, la transmission demande un entretien soigné."
         }
       ],
       "museum": {
@@ -759,6 +949,329 @@
         "title": "Le vélo qu'on transmet",
         "story": "En 2046, un vélo garde son carnet d'entretien. Chaque réparation y est notée et il passe d'une génération à l'autre.",
         "lesson": "Aujourd'hui : entretenir, réparer en atelier, puis revendre."
+      }
+    },
+    {
+      "id": "tente-2s-easy",
+      "ref": "8576110",
+      "name": "2 Seconds Easy Fresh & Black",
+      "brand": "QUECHUA",
+      "category": "tent",
+      "sport": "Camping",
+      "tagline": "La nuit, même à midi.",
+      "description": "Une tente de camping pour 3 personnes qui se monte en 1 minute environ. Son tissu bloque la lumière : il fait noir dedans, même en plein jour. Elle est lourde, donc faite pour un camping où l'on arrive en voiture.",
+      "price": {
+        "amount": 219.99,
+        "currency": "EUR"
+      },
+      "audience": {
+        "level": "beginner",
+        "who": [
+          "Familles",
+          "Amis en festival",
+          "Voyageurs en voiture"
+        ]
+      },
+      "usage": {
+        "intensity": "light",
+        "environment": "outdoor",
+        "scenarios": [
+          "Week-end en camping",
+          "Festival",
+          "Voyage en voiture"
+        ]
+      },
+      "attributes": {
+        "places": 3
+      },
+      "specs": [
+        {
+          "group": "Espace",
+          "items": [
+            {
+              "label": "Places",
+              "value": 3
+            },
+            {
+              "label": "Chambre",
+              "value": "210 × 205",
+              "unit": "cm"
+            },
+            {
+              "label": "Hauteur utile maximale",
+              "value": 128,
+              "unit": "cm"
+            },
+            {
+              "label": "Largeur maximale par couchage",
+              "value": 70,
+              "unit": "cm"
+            }
+          ]
+        },
+        {
+          "group": "Météo",
+          "items": [
+            {
+              "label": "Double toit",
+              "value": "2000 mm (Schmerber)"
+            },
+            {
+              "label": "Tapis de sol",
+              "value": "5000 mm (Schmerber)"
+            },
+            {
+              "label": "Vent testé",
+              "value": 50,
+              "unit": "km/h"
+            },
+            {
+              "label": "Obscurité",
+              "value": "99 % (Fresh & Black)"
+            }
+          ]
+        },
+        {
+          "group": "Transport",
+          "items": [
+            {
+              "label": "Poids",
+              "value": 8.2,
+              "unit": "kg"
+            },
+            {
+              "label": "Housse",
+              "value": "71 × 22 × 22",
+              "unit": "cm"
+            },
+            {
+              "label": "Volume",
+              "value": 34,
+              "unit": "L"
+            }
+          ]
+        },
+        {
+          "group": "Matière",
+          "items": [
+            {
+              "label": "Tissu principal",
+              "value": "100 % polyester"
+            },
+            {
+              "label": "Structure",
+              "value": "70 % fibre de verre, 20 % polyamide, 10 % POM"
+            }
+          ]
+        }
+      ],
+      "features": [
+        {
+          "title": "Montage Easy",
+          "body": "La structure se déplie avec des boutons-poussoirs, en 1 minute environ.",
+          "kind": "practical"
+        },
+        {
+          "title": "Fresh & Black",
+          "body": "Le tissu extérieur renvoie le soleil : 99 % d'obscurité et moins de chaleur.",
+          "kind": "comfort"
+        },
+        {
+          "title": "Testée sous la pluie",
+          "body": "Une douche de 200 litres par heure, pendant 3 heures. Les coutures sont étanchées.",
+          "kind": "protection"
+        },
+        {
+          "title": "Réparable",
+          "body": "Pièces disponibles 10 ans et réparation en atelier Decathlon.",
+          "kind": "sustainability"
+        }
+      ],
+      "benefits": [
+        "Prête en 1 minute environ",
+        "Noire dedans, même en plein jour",
+        "Testée à la pluie et au vent",
+        "Garantie 5 ans"
+      ],
+      "variants": {},
+      "media": {
+        "alt": "Tente dessinée, vue de face",
+        "images": [
+          "tente-0"
+        ]
+      },
+      "details": {
+        "kind": "tent",
+        "width": 210,
+        "length": 205,
+        "height": 128,
+        "bed": 70,
+        "people": 3,
+        "windMax": 50,
+        "rainLitres": 200,
+        "rainHours": 3,
+        "dark": 99,
+        "pack": {
+          "w": 71,
+          "h": 22,
+          "d": 22,
+          "kg": 8.2
+        },
+        "steps": [
+          {
+            "title": "Sortir",
+            "body": "La chambre et le double toit sont déjà assemblés."
+          },
+          {
+            "title": "Déplier",
+            "body": "Ouvrez la structure, puis bloquez-la avec les boutons-poussoirs."
+          },
+          {
+            "title": "Placer",
+            "body": "La tente tient seule : vous pouvez encore la déplacer."
+          },
+          {
+            "title": "Fixer",
+            "body": "Plantez les 16 piquets et tendez les 10 haubans."
+          }
+        ]
+      },
+      "accessories": [
+        {
+          "name": "Avancée pour 2 Seconds Easy",
+          "ref": "8667850",
+          "why": "Un coin abrité devant la porte, vendu à part.",
+          "when": [
+            "Week-end en camping",
+            "Voyage en voiture"
+          ]
+        },
+        {
+          "name": "Matelas autogonflant de 70 cm au plus",
+          "why": "La fiche déconseille les matelas gonflables de plus de 8 cm.",
+          "when": [
+            "Week-end en camping",
+            "Festival",
+            "Voyage en voiture"
+          ]
+        },
+        {
+          "name": "Lampe de camping",
+          "why": "Il fait très noir dedans, même le jour.",
+          "when": [
+            "Week-end en camping",
+            "Festival"
+          ]
+        },
+        {
+          "name": "Maillet",
+          "why": "Pour planter les 16 piquets dans un sol dur.",
+          "when": [
+            "Week-end en camping",
+            "Voyage en voiture"
+          ]
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Jules",
+          "rating": 5,
+          "level": "debutant",
+          "days": 7,
+          "text": "Première tente, montage seul et sans notice, vraiment facile."
+        },
+        {
+          "author": "Inaya",
+          "rating": 5,
+          "level": "regulier",
+          "days": 16,
+          "text": "En festival on dort jusqu'à midi, il fait noir et plus frais."
+        },
+        {
+          "author": "Marius",
+          "rating": 3,
+          "level": "expert",
+          "days": 24,
+          "text": "Étanche sous l'orage mais trop de poids pour partir à pied."
+        },
+        {
+          "author": "Louna",
+          "rating": 4,
+          "level": "debutant",
+          "days": 33,
+          "text": "Très bien à deux, à trois la place est juste avec les sacs."
+        },
+        {
+          "author": "Simon",
+          "rating": 2,
+          "level": "regulier",
+          "days": 45,
+          "text": "Le pliage demande de l'entraînement les premières fois."
+        },
+        {
+          "author": "Nina",
+          "rating": 5,
+          "level": "regulier",
+          "days": 9,
+          "text": "Trois jours de pluie et aucune goutte, le sol reste sec."
+        },
+        {
+          "author": "Oscar",
+          "rating": 4,
+          "level": "expert",
+          "days": 58,
+          "text": "Bonne tenue au vent une fois tous les haubans tendus."
+        },
+        {
+          "author": "Alice",
+          "rating": 5,
+          "level": "debutant",
+          "days": 12,
+          "text": "Les enfants font la sieste en plein jour, l'obscurité est étonnante."
+        },
+        {
+          "author": "Ethan",
+          "rating": 3,
+          "level": "regulier",
+          "days": 70,
+          "text": "Le prix est élevé mais on gagne du temps à chaque montage."
+        },
+        {
+          "author": "Romy",
+          "rating": 4,
+          "level": "expert",
+          "days": 20,
+          "text": "Ouvrez les aérations le soir, sinon il y a de la condensation le matin."
+        },
+        {
+          "author": "Tom",
+          "rating": 2,
+          "level": "debutant",
+          "days": 38,
+          "text": "La housse est longue, elle ne rentre pas dans mon petit coffre."
+        },
+        {
+          "author": "Sofia",
+          "rating": 5,
+          "level": "expert",
+          "days": 4,
+          "text": "Pièces détachées trouvées facilement, un arceau réparé en atelier."
+        }
+      ],
+      "museum": {
+        "room": "Salle de la nuit",
+        "title": "La nuit retrouvée",
+        "story": "En 2046, on loue une nuit dehors comme on emprunte un livre. La même tente a déjà abrité cent familles.",
+        "lesson": "Aujourd'hui : bien la sécher, la réparer, puis la prêter."
+      },
+      "aftercare": {
+        "guarantee": "5 ans, pièces disponibles 10 ans",
+        "maintenance": "Séchez-la entièrement avant de la ranger. Évitez de la laisser longtemps au soleil."
+      },
+      "source": {
+        "label": "decathlonpro.fr",
+        "url": "https://www.decathlonpro.fr/tente-de-camping-2-seconds-easy-3-places-fresh-black-id-8576110.html",
+        "read": "2026-12-03"
       }
     }
   ]

@@ -157,3 +157,40 @@ export function SockMaterials() {
     </Section>
   )
 }
+
+const ORDER: SockDetails['zones'][number]['id'][] = ['cuff', 'arch', 'heel', 'sole', 'toe']
+
+/** Real-life use: choose a sport, see how the player moves and which zones work the most. */
+export function SockCourt() {
+  const { d, c, sel } = useSock()
+  const [sport, setSport] = useState(d.courts[0].sport)
+  const k = d.courts.find((x) => x.sport === sport)!
+  return (
+    <Section id="court" title="Sur le court" intro="Choisissez votre sport. Les zones qui travaillent le plus grossissent.">
+      <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Votre sport">
+        {d.courts.map((x) => <button key={x.sport} type="button" role="radio" aria-checked={x.sport === sport} onClick={() => setSport(x.sport)} className={`min-h-11 border px-5 ${x.sport === sport ? 'border-dna-ink bg-dna-ink text-dna-bg' : 'border-dna-line bg-dna-surface hover:border-dna-ink'}`}>{x.sport}</button>)}
+      </div>
+      <div className="mt-8 grid items-center gap-8 md:grid-cols-2">
+        <div className={`court court-${d.courts.indexOf(k)}`}>
+          <span className="court-lines" aria-hidden /><span className="court-ball" aria-hidden />
+          <CutPhoto src={officialPhotos(c.product.id, sel.colorId)[4]} alt="" className="court-sock" />
+          {ORDER.map((z) => <span key={z} aria-hidden className="court-dot" style={{ left: `${ZONE_POS[z].x}%`, top: `${ZONE_POS[z].y}%`, scale: String(k.zones[z] / 5) }} />)}
+        </div>
+        <div aria-live="polite">
+          <p className="dna-display text-3xl">{k.move}</p>
+          <p className="mt-3 text-lg">{k.tip}</p>
+          <dl className="mt-6 grid gap-3">
+            {[...ORDER].sort((a, b) => k.zones[b] - k.zones[a]).map((z) => (
+              <div key={z} className="grid grid-cols-[9.5rem_1fr_2.5rem] items-center gap-3">
+                <dt>{d.zones.find((x) => x.id === z)!.label}</dt>
+                <dd aria-hidden className="h-3 overflow-hidden rounded-full bg-dna-line"><span className="court-bar" style={{ width: `${k.zones[z] * 20}%` }} /></dd>
+                <dd className="text-right tabular-nums">{k.zones[z]}/5</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-sm text-dna-muted">Notes de démonstration.</p>
+        </div>
+      </div>
+    </Section>
+  )
+}

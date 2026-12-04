@@ -1,8 +1,8 @@
 import { FONTS, type MotionPersonality, type Theme } from './theme'
 import type { DNA } from './dna'
 
-export type ArchetypeId = 'effortless' | 'engineered'
-export type HeroLayout = 'split' | 'blueprint'
+export type ArchetypeId = 'effortless' | 'engineered' | 'sheltered'
+export type HeroLayout = 'split' | 'blueprint' | 'camp'
 
 export interface Archetype {
   id: ArchetypeId
@@ -56,6 +56,21 @@ export const ARCHETYPES: Record<ArchetypeId, Archetype> = {
     motion: { name: 'calme', distance: 12, axis: 'y', skew: 0, blur: 0, stagger: 0.05, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
     modules: ['hero', 'personal-brief', 'specs', 'features', 'usage'],
   },
+  sheltered: {
+    id: 'sheltered',
+    label: 'Plein air',
+    description: "Un produit qui protège dehors : le lieu et la météo passent devant.",
+    hero: 'camp',
+    theme: {
+      ...base,
+      bg: '#EEF1E6', surface: '#FBFCF7', ink: '#17251F', muted: '#51604F', line: '#CDD5C2',
+      accent: '#1F5A46', accentInk: '#FFFFFF', radius: 14,
+      dark: { bg: '#0D1714', surface: '#15231E', ink: '#EDF2E6', muted: '#A9B8AA', line: '#2B3D35', accent: '#F0B650', accentInk: '#1A1405' },
+      fontDisplay: FONTS.bricolage, displayWeight: 700, displayTracking: '-0.03em',
+    },
+    motion: { name: 'déploiement', distance: 70, axis: 'y', skew: 0, blur: 0, stagger: 0.08, transition: { type: 'spring', stiffness: 170, damping: 15 } },
+    modules: ['hero', 'personal-brief', 'features', 'specs', 'usage'],
+  },
 }
 
 export interface ArchetypeDecision {
@@ -68,5 +83,6 @@ export function chooseArchetype(dna: DNA): ArchetypeDecision {
   const t = dna.technicality.value
   const i = dna.investment.value
   if (t > 0.6 && i > 0.6) return { id: 'engineered', rule: `technicité ${t} > 0.6 et investissement ${i} > 0.6` }
+  if (dna.exposure.value > 0.8) return { id: 'sheltered', rule: `plein air ${dna.exposure.value} > 0.8` }
   return { id: 'effortless', rule: 'aucun trait très élevé, donc style simple' }
 }

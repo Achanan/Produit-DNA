@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Check, Plus } from 'lucide-react'
-import type { SockDetails } from '../data/types'
+import type { Level, SockDetails } from '../data/types'
 import { officialOf } from '../data'
 import { LEVELS, brief, rankReviews, readNeed, sizeFor, summarize, topicLabel } from '../engine/personalize'
 import { money } from '../lib/format'
+import { ask, setAi, useAi } from '../state/ai'
 import { usePrefs } from '../state/prefs'
 import { useStage } from '../state/stage'
 import { Section } from './Section'
@@ -18,9 +19,14 @@ export function PersonalBrief() {
   const { prefs, set } = usePrefs()
   const p = c.product
   const [draft, setDraft] = useState(prefs.need)
-  const b = brief(p, prefs.level)
+  const ai = useAi(p.id, prefs.level, prefs.need)
+  const b = ai.answer ?? brief(p, prefs.level)
   const need = readNeed(prefs.need, p)
-  const size = sizeFor(need, p)
+  const size = ai.answer?.sizeId || sizeFor(need, p)
+  const askAi = async (level: Level, text: string) => {
+    const a = await ask(p.id, level, text)
+    if (a && a.level !== level) set({ level: a.level })
+  }
   const found = [
     need.heightCm && `taille ${need.heightCm} cm`, need.shoe && `pointure ${need.shoe}`,
     ...need.scenarios, ...need.topics.map(topicLabel),
@@ -32,34 +38,45 @@ export function PersonalBrief() {
         <div className="lg:col-span-5">
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Votre niveau">
             {LEVELS.map((l) => (
-              <button key={l.id} type="button" role="radio" aria-checked={prefs.level === l.id} onClick={() => set({ level: l.id })} className={chip(prefs.level === l.id)}>{l.label}</button>
+              <button key={l.id} type="button" role="radio" aria-checked={prefs.level === l.id} onClick={() => { set({ level: l.id }); void askAi(l.id, prefs.need) }} className={chip(prefs.level === l.id)}>{l.label}</button>
             ))}
           </div>
+          {ai.ready && (
+            <div className="mt-5">
+              <label className="ai-switch"><input type="checkbox" checked={ai.on} onChange={(e) => setAi(e.target.checked)} /><span className="font-medium">Utiliser l'IA Claude</span></label>
+              <p className="text-sm text-dna-muted">Votre phrase est alors envoyée à Anthropic. N'écrivez rien de personnel.</p>
+            </div>
+          )}
           <form className="mt-6" onSubmit={(e) => {
             e.preventDefault()
             const n = readNeed(draft, p)
             set({ need: draft, ...(n.level ? { level: n.level } : {}) })
+            void askAi(n.level ?? prefs.level, draft)
           }}>
             <label htmlFor="need" className="text-sm text-dna-muted">Décrivez votre projet en une phrase</label>
-            <textarea id="need" rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={example}
+            <textarea id="need" rows={3} maxLength={300} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={example}
               className="mt-2 w-full rounded-dna-sm border border-dna-line bg-dna-surface p-3 text-dna-ink placeholder:text-dna-muted" />
             <button type="submit" className="mt-2 min-h-12 rounded-dna-sm bg-dna-accent px-5 font-medium text-dna-accent-ink">Adapter la page
             </button>
           </form>
           <div role="status" className="mt-4 text-sm">
-            {prefs.need && (found.length ? <p>Compris : {found.join(', ')}.</p> : <p>Je n'ai rien reconnu. Essayez avec votre taille, votre niveau ou votre sport.</p>)}
+            {ai.busy && <p>Claude réécrit la page…</p>}
+            {ai.failed && <p>L'IA ne répond pas. La page utilise son moteur local.</p>}
+            {ai.answer ? ai.answer.understood.length > 0 && <p>Compris : {ai.answer.understood.join(', ')}.</p> : prefs.need && !ai.busy && (found.length ? <p>Compris : {found.join(', ')}.</p> : <p>Je n'ai rien reconnu. Essayez avec votre taille, votre niveau ou votre sport.</p>)}
             {size && (sel.sizeId === size
               ? <p className="mt-2 font-medium">Taille {size} sélectionnée.</p>
               : <button type="button" onClick={() => setSel({ sizeId: size })} className={`mt-2 ${chip(false)}`}>Choisir la taille {size}</button>)}
           </div>
         </div>
-        <div className="lg:col-span-7" aria-live="polite">
+        <div className="lg:col-span-7" aria-live="polite" aria-busy={ai.busy}>
+          <p className="mb-3 text-sm text-dna-muted">{ai.answer ? 'Écrit par Claude à partir de la fiche. Vérifiez les points importants.' : 'Écrit par le moteur local, sans internet.'}</p>
           <p className="text-lg leading-relaxed text-pretty">{b.lead}</p>
           <dl className="mt-6 grid gap-px overflow-hidden rounded-dna border border-dna-line bg-dna-line sm:grid-cols-2">
             {b.points.map((x) => (
               <div key={x.term} className="bg-dna-surface p-4"><dt className="font-medium">{x.term}</dt><dd className="mt-1 text-dna-muted">{x.text}</dd></div>
             ))}
           </dl>
+          {ai.answer?.caution && <p className="mt-4 border-l-4 border-dna-accent pl-4"><b>À savoir : </b>{ai.answer.caution}</p>}
         </div>
       </div>
     </Section>
@@ -74,7 +91,14 @@ export function SmartReviews() {
   const needTopics = useMemo(() => readNeed(prefs.need, p).topics, [prefs.need, p])
   const [extra, setExtra] = useState<string[]>([])
   const topics = [...new Set([...needTopics, ...extra])]
-  const ranked = rankReviews(list, prefs.level, topics)
+  const ai = useAi(p.id, prefs.level, prefs.need)
+  const local = rankReviews(list, prefs.level, topics)
+  // Claude's order, until the visitor picks topics by hand.
+  const byAi = !extra.length && ai.answer?.reviews.length ? ai.answer.reviews : null
+  const ranked = byAi
+    ? [...byAi.flatMap((a) => { const r = local.find((x) => x.author === a.author); return r ? [{ ...r, why: [a.why] }] : [] }), ...local.filter((r) => !byAi.some((a) => a.author === r.author))]
+    : local
+  const [open, setOpen] = useState(false)
   const s = summarize(list)
   const all = [...new Set(ranked.flatMap((r) => r.topics))]
   const line = (x: [string, number][]) => x.map(([t, n]) => `${topicLabel(t).toLowerCase()} (${n})`).join(', ') || 'rien de marquant'
@@ -83,6 +107,7 @@ export function SmartReviews() {
       <div className="mb-6 flex flex-wrap items-center gap-4">
         {p.rating && <Stars value={p.rating.average} count={p.rating.count} />}
         <span className={DEMO}>Textes de démonstration</span>
+        {byAi && <span className={DEMO}>Triés par Claude</span>}
       </div>
       <p>On aime : {line(s.likes)}. À savoir : {line(s.warns)}.</p>
       <div className="my-5 flex flex-wrap gap-2" role="group" aria-label="Sujets importants pour vous">
@@ -91,7 +116,7 @@ export function SmartReviews() {
         ))}
       </div>
       <ol className="review-list divide-y divide-dna-line border-y border-dna-line">
-        {ranked.map((r, i) => (
+        {(open ? ranked : ranked.slice(0, 5)).map((r, i) => (
           <li key={r.author} className="grid gap-x-8 py-5 md:grid-cols-[14rem_1fr]">
             <p className="flex justify-between gap-3 md:row-span-2 md:flex-col md:justify-start md:gap-0"><span className="font-medium">{r.author}, {LEVELS.find((l) => l.id === r.level)!.label.toLowerCase()}</span><span className="tabular-nums text-dna-muted">{r.rating}/5</span></p>
             <p className={i === 0 ? 'text-xl leading-snug text-pretty' : ''}>{r.text}</p>
@@ -99,6 +124,7 @@ export function SmartReviews() {
           </li>
         ))}
       </ol>
+      {ranked.length > 5 && <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={`mt-5 ${chip(false)}`}>{open ? 'Voir moins' : `Voir les ${ranked.length} avis`}</button>}
     </Section>
   )
 }
@@ -151,6 +177,12 @@ export function SecondLife() {
           </div>
           <div className="mt-6" aria-live="polite"><p className="dna-display text-3xl">{title}</p><p className="mt-3">{text}</p></div>
         </div>
+        {!o && p.aftercare && (
+          <dl className="grid content-start gap-4">
+            <div><dt className="text-sm text-dna-muted">Garantie</dt><dd>{p.aftercare.guarantee}</dd></div>
+            <div><dt className="text-sm text-dna-muted">Entretien</dt><dd>{p.aftercare.maintenance}</dd></div>
+          </dl>
+        )}
         {o && (
           <div className="grid content-start gap-4">
           <dl className="grid gap-4">

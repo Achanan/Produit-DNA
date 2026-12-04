@@ -55,8 +55,8 @@ export function Runway() {
       <div className="runway-left flex min-w-0 flex-col">
         <div className="grid items-end gap-x-10 gap-y-4 px-5 pt-8 md:px-10 md:pt-10 xl:grid-cols-[1fr_17rem]">
           <h1 className="shell-title text-[2rem] sm:text-5xl lg:text-[3.25rem]">
-            <span className="block">Une chaussette, un vélo.</span>
-            <span className="block text-shell-muted">Deux pages sans rien en commun.</span>
+            <span className="block">Chaussette, vélo, tente.</span>
+            <span className="block text-shell-muted">Trois pages sans rien en commun.</span>
           </h1>
           <p className="max-w-sm border-l-2 border-current pl-3 text-sm leading-relaxed text-pretty">
             Musée des réussites 2006–2046. Vous revenez de 2046 : chaque objet vous dit comment le choisir, le réparer et le transmettre.
@@ -131,13 +131,13 @@ export function Runway() {
           ))}
         </ul>
         <div className="border-t border-shell-line px-5 pb-6 pt-5 md:px-8">
-          <p className="object-label"><b>N° {officialOf(p.id)?.ref}</b><span className="text-shell-muted">{p.brand}</span></p>
+          <p className="object-label"><b>N° {officialOf(p.id)?.ref ?? p.ref}</b><span className="text-shell-muted">{p.brand}</span></p>
           <div className="mt-3 flex items-end justify-between gap-3">
             <p className="text-xl font-medium">{p.name}</p>
             <p className="shrink-0 text-lg">{money(p.price.amount)}</p>
           </div>
           <a href={pageOf(p.id)} className="btn-solid look-cta mt-4 flex min-h-14 items-center justify-center gap-3 font-medium">
-            {p.details?.kind === 'bike' ? 'Ouvrir la page du vélo' : 'Ouvrir la page des chaussettes'} <ArrowRight className="h-5 w-5" strokeWidth={1.4} aria-hidden />
+            {{ bike: 'Ouvrir la page du vélo', socks: 'Ouvrir la page des chaussettes', tent: 'Ouvrir la page de la tente' }[p.details!.kind]} <ArrowRight className="h-5 w-5" strokeWidth={1.4} aria-hidden />
           </a>
         </div>
       </section>

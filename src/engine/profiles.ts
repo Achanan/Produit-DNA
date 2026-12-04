@@ -32,7 +32,7 @@ export const PROFILES: Record<string, CategoryProfile> = {
       fontDisplay: FONTS.nunito, fontBody: FONTS.nunito, fontData: FONTS.nunito, displayWeight: 800, displayTracking: '-0.03em',
     },
     motion: { name: 'doux', distance: 40, axis: 'y', blur: 18, stagger: 0.12, transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] } },
-    modules: ['hero', 'personal-brief', 'sock-comfort-map', 'sock-resistance', 'sock-size-finder', 'benefits', 'sock-materials', 'official-sheet', 'accessories', 'reviews', 'second-life'],
+    modules: ['hero', 'personal-brief', 'sock-comfort-map', 'sock-court', 'sock-resistance', 'sock-size-finder', 'benefits', 'sock-materials', 'official-sheet', 'accessories', 'reviews', 'second-life'],
   },
   'gravel-bike': {
     category: 'gravel-bike',
@@ -46,5 +46,12 @@ export const PROFILES: Record<string, CategoryProfile> = {
     },
     motion: { name: 'vitesse', distance: 220, axis: 'x', skew: -14, blur: 0, stagger: 0.04, transition: { type: 'spring', stiffness: 210, damping: 24 } },
     modules: ['hero', 'personal-brief', 'bike-geometry', 'bike-components', 'bike-gears', 'bike-service', 'bike-terrain', 'specs', 'official-sheet', 'accessories', 'reviews', 'second-life'],
+  },
+  tent: {
+    category: 'tent',
+    label: 'Tente',
+    archetype: 'sheltered',
+    kicker: 'Dormir dehors',
+    modules: ['hero', 'personal-brief', 'tent-setup', 'tent-weather', 'tent-space', 'specs', 'accessories', 'reviews', 'second-life'],
   },
 }

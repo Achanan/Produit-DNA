@@ -7,6 +7,7 @@ import { HOME, pageOf } from '../lib/pages'
 const LINKS: Record<string, [string, string]> = {
   'bike-geometry': ['geometry', 'Taille'], 'bike-components': ['components', 'Pièces'], 'bike-gears': ['gears', 'Vitesses'], 'bike-service': ['service', 'Atelier'], 'bike-terrain': ['terrain', 'Terrain'],
   'sock-size-finder': ['size', 'Taille'], 'sock-comfort-map': ['comfort', 'Zones'], 'sock-resistance': ['resistance', 'Résistance'],
+  'sock-court': ['court', 'Terrain'], 'tent-setup': ['setup', 'Montage'], 'tent-weather': ['weather', 'Météo'], 'tent-space': ['space', 'Place'],
   reviews: ['reviews', 'Avis'], 'second-life': ['second-life', 'Seconde vie'],
 }
 
@@ -48,7 +49,7 @@ export function Dock({ others, modules }: { others: Composition[]; modules: stri
               className={`flex min-h-11 items-center px-2.5 text-sm whitespace-nowrap underline-offset-8 hover:text-dna-ink ${now === id ? 'text-dna-ink underline decoration-2' : 'text-dna-muted'}`}>{name}</a></li>
           ))}
         </ul>
-        <div className="no-scrollbar flex min-w-0 flex-1 justify-end lg:flex-none gap-2 overflow-x-auto">
+        <div className="no-scrollbar flex min-w-0 flex-1 lg:flex-none gap-2 overflow-x-auto *:first:ml-auto">
           {others.map((c) => (
             <a key={c.product.id} href={pageOf(c.product.id)} className={`${link} text-dna-muted hover:text-dna-ink`}>
               <span><span className="sr-only">Voir la page : </span>{c.profile?.label ?? c.product.sport}</span><ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />

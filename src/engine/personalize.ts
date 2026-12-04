@@ -20,6 +20,9 @@ const TOPICS: { id: string; label: string; re: RegExp }[] = [
   { id: 'taille', label: 'Taille', re: /taille|petit|grand|pointure|reglage/ },
   { id: 'prix', label: 'Prix', re: /prix|lot|budget|pas cher|economi/ },
   { id: 'performance', label: 'Performance', re: /precis|puissant|frein|poids|montee|vitesse|match|intens|transmission/ },
+  { id: 'meteo', label: 'Pluie et vent', re: /pluie|vent\b|orage|etanche|averse|goutte/ },
+  { id: 'sommeil', label: 'Sommeil', re: /\bnoir\b|sommeil|dorm|dort|sieste|obscur/ },
+  { id: 'montage', label: 'Montage', re: /\bmonter\b|montage|pliage|plier|installer/ },
   { id: 'voyage', label: 'Voyage et terrain', re: /voyage|sacoche|chemin|boue|bikepacking|bivouac|trek|sous-bois/ },
 ]
 export const topicLabel = (id: string) => TOPICS.find((t) => t.id === id)?.label ?? id
@@ -88,6 +91,10 @@ const GLOSSARY: { re: RegExp; term: string; plain: string }[] = [
   { re: /hydraulique/i, term: 'Freins hydrauliques', plain: 'Ils freinent fort sans devoir serrer beaucoup le levier.' },
   { re: /tubeless/i, term: 'Tubeless ready', plain: 'On peut enlever la chambre à air pour limiter les crevaisons.' },
   { re: /6061/, term: 'Aluminium 6061', plain: 'Un métal léger et solide, courant sur les vélos.' },
+  { re: /Schmerber/, term: 'Schmerber', plain: "La pression d'eau que le tissu supporte. Plus le chiffre est grand, mieux il résiste à la pluie." },
+  { re: /Fresh & Black/, term: 'Fresh & Black', plain: 'Un tissu qui renvoie le soleil : il fait noir et moins chaud dedans.' },
+  { re: /Largeur maximale/, term: 'Largeur par couchage', plain: 'Votre matelas doit faire 70 cm de large au plus.' },
+  { re: /8,?\.?2/, term: '8,2 kg', plain: "C'est lourd : prévoyez une voiture plutôt qu'un sac à dos." },
   { re: /Bouclette/, term: 'Bouclette', plain: 'Un tissu plus épais, plus confortable sous le pied.' },
   { re: /Élasthanne/, term: 'Élasthanne', plain: 'La fibre élastique qui aide la chaussette à tenir.' },
 ]
@@ -127,13 +134,13 @@ function computed(p: Product, items: { label: string; value: string | number }[]
 }
 
 const FIRST: Record<Level, string[]> = {
-  debutant: ['size', 'comfort', 'benefits', 'service'],
+  debutant: ['size', 'comfort', 'setup', 'benefits', 'service'],
   regulier: [],
-  expert: ['geometry', 'components', 'gears', 'specs', 'materials', 'resistance'],
+  expert: ['geometry', 'components', 'gears', 'specs', 'materials', 'resistance', 'weather'],
 }
 const HIDDEN_FOR_BEGINNER = ['specs']
 /** Calm mode keeps only what is needed to choose, buy and look after the product. */
-const CALM_KEEP = ['personal-brief', 'sock-size-finder', 'bike-geometry', 'benefits', 'bike-service', 'second-life']
+const CALM_KEEP = ['personal-brief', 'sock-size-finder', 'bike-geometry', 'benefits', 'bike-service', 'tent-setup', 'second-life']
 
 export function arrange(modules: string[], level: Level, calm: boolean): string[] {
   let list = modules.filter((m) => m !== 'hero')

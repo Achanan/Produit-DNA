@@ -3,6 +3,7 @@ import { forwardRef, lazy, Suspense } from 'react'
 import { officialOf } from '../data'
 import { useStage } from '../state/stage'
 import { BikeHero } from '../categories/bike/BikeHero'
+import { TentHero } from '../categories/tent/TentHero'
 import { BuyPanel } from './BuyPanel'
 import { Gallery } from './photos'
 import { Stars } from './controls'
@@ -14,6 +15,7 @@ export const Hero = forwardRef<HTMLDivElement>(function Hero(_, buyRef) {
   const { c } = useStage()
   switch (c.hero) {
     case 'blueprint': return <BikeHero ref={buyRef} />
+    case 'camp': return <TentHero ref={buyRef} />
     default: return <Split buyRef={buyRef} />
   }
 })

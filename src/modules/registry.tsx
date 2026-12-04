@@ -5,6 +5,7 @@ import { Accessories, BikeService, OfficialSheet, PersonalBrief, SecondLife, Sma
 /* Category modules are code-split: a sock page never downloads bike geometry code. */
 const load = {
   bike: () => import('../categories/bike/modules'),
+  tent: () => import('../categories/tent/modules'),
   socks: () => import('../categories/socks/modules'),
 }
 type Loader = keyof typeof load
@@ -29,5 +30,9 @@ export const MODULES: Record<string, ComponentType> = {
   'bike-terrain': pick('bike', 'BikeTerrain'),
   'sock-comfort-map': pick('socks', 'SockComfortMap'),
   'sock-size-finder': pick('socks', 'SockSizeFinder'),
+  'sock-court': pick('socks', 'SockCourt'),
+  'tent-setup': pick('tent', 'TentSetup'),
+  'tent-weather': pick('tent', 'TentWeather'),
+  'tent-space': pick('tent', 'TentSpace'),
   'sock-materials': pick('socks', 'SockMaterials'),
 }

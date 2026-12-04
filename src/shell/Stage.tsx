@@ -21,6 +21,7 @@ import { Readout } from './Readout'
 
 const BACKDROPS = {
   socks: lazy(() => import('../categories/socks/SockBackdrop')),
+  tent: lazy(() => import('../categories/tent/TentBackdrop')),
   bike: lazy(() => import('../categories/bike/BikeBackdrop')),
 }
 

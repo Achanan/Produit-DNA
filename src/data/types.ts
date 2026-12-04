@@ -73,9 +73,19 @@ export interface SockDetails {
   composition: { material: string; percent: number }[]
   sizeChart: { size: string; shoeEuMin: number; shoeEuMax: number }[]
   care: string[]
+  /** demo scores, 1 to 5: how hard each zone works in each sport */
+  courts: { sport: string; move: string; zones: Record<'toe' | 'heel' | 'arch' | 'cuff' | 'sole', number>; tip: string }[]
 }
 
-export type ProductDetails = BikeDetails | SockDetails
+export interface TentDetails {
+  kind: 'tent'
+  width: number; length: number; height: number; bed: number; people: number
+  windMax: number; rainLitres: number; rainHours: number; dark: number
+  pack: { w: number; h: number; d: number; kg: number }
+  steps: { title: string; body: string }[]
+}
+
+export type ProductDetails = BikeDetails | SockDetails | TentDetails
 
 export interface Product {
   id: string
@@ -101,6 +111,11 @@ export interface Product {
   media: { alt: string; images?: string[] }
   presentation?: { profile?: string; archetype?: string; emphasis?: string[] }
   details?: ProductDetails
+  /** article number, for products outside the organizers' files */
+  ref?: string
+  aftercare?: { guarantee: string; maintenance: string }
+  /** public page the figures were read on */
+  source?: { label: string; url: string; read: string }
   /** true when price, stock, rating and composition come from the official Decathlon file */
   official?: boolean
   accessories?: { name: string; why: string; when: string[]; ref?: string }[]

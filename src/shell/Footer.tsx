@@ -5,7 +5,8 @@ import { Mark } from './Header'
 
 const SOURCES = [
   ['Fichiers Decathlon', 'Photos, prix, tailles, stocks, note moyenne, matières et cotes du cadre.'],
-  ['Démonstration', "Textes des avis, notes de terrain et créneaux d'atelier."],
+  ['Page decathlonpro.fr', 'Chiffres et prix de la tente. Son image est un dessin.'],
+  ['Démonstration', "Textes des avis, notes des sports, notes de terrain et créneaux d'atelier."],
   ['Imaginé', 'Les souvenirs de 2046.'],
 ]
 
